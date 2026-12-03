@@ -1478,7 +1478,7 @@
  "~25 min": "~25 мин",
  "~40 min": "~40 мин",
  "“Will you remember?” {a} → next answer": "«Вспомнишь?» {a} → следующий ответ",
- "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Missed ideas get practice, then a fresh set.": "«{opens}» опирается на «{unit}». Покажи, что усвоил это целиком: {n} вопросов из его уроков, {mark}% для зачёта. Ошибки разбираются на практике, потом новый набор.",
+ "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Anything you get wrong gets practice first, then a fresh set.": "«{opens}» опирается на «{unit}». Покажи, что усвоил это целиком: {n} вопросов из его уроков, {mark}% для зачёта. Ошибки разбираются на практике, потом новый набор.",
  "“{title}” is already one of your goals.": "«{title}» уже среди ваших целей.",
  "“{title}” is already one of your goals: resume it in Goals & Settings.": "«{title}» уже среди ваших целей: возобновите её в разделе «Цели и настройки».",
  "“{title}” is back on your list, paused. Resume it to learn it again.": "«{title}» снова в вашем списке, на паузе. Возобновите, чтобы продолжить.",

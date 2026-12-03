@@ -1478,7 +1478,7 @@
  "~25 min": "~25 నిమి",
  "~40 min": "~40 నిమి",
  "“Will you remember?” {a} → next answer": "“గుర్తుంటుందా?” {a} → తదుపరి జవాబు",
- "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Missed ideas get practice, then a fresh set.": "“{opens}” “{unit}” మీద ఆధారపడింది. దాన్ని మొత్తంగా నేర్చుకున్నారని చూపండి: దాని పాఠాలనుంచి {n} ప్రశ్నలు, ఉత్తీర్ణతకు {mark}%. తప్పిన ఆలోచనలకు సాధన, తర్వాత కొత్త సెట్.",
+ "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Anything you get wrong gets practice first, then a fresh set.": "“{opens}” “{unit}” మీద ఆధారపడింది. దాన్ని మొత్తంగా నేర్చుకున్నారని చూపండి: దాని పాఠాలనుంచి {n} ప్రశ్నలు, ఉత్తీర్ణతకు {mark}%. తప్పిన ఆలోచనలకు సాధన, తర్వాత కొత్త సెట్.",
  "“{title}” is already one of your goals.": "“{title}” ఇప్పటికే మీ లక్ష్యాల్లో ఒకటి.",
  "“{title}” is already one of your goals: resume it in Goals & Settings.": "“{title}” ఇప్పటికే మీ లక్ష్యాల్లో ఒకటి: లక్ష్యాలు & సెట్టింగ్‌లలో దాన్ని తిరిగి ప్రారంభించండి.",
  "“{title}” is back on your list, paused. Resume it to learn it again.": "“{title}” మీ జాబితాలోకి తిరిగి వచ్చింది, నిలిపివేయబడింది. మళ్లీ నేర్చుకోవడానికి తిరిగి ప్రారంభించండి.",

@@ -138,6 +138,15 @@ def is_admin() -> bool:
 
 # ---------------------------------------------------------------- navigation
 LEAVE_FRAME = "a.si-google, a.si-plain, a.acct-out, a.si-continue"
+# May window w send the whole browser window elsewhere? Not from a sandboxed
+# frame without allow-top-navigation: Streamlit Cloud's frame (since late 2026)
+# lets the app open new tabs but not leave the frame. (A frame we can't look
+# into is taken to allow it, as before.)
+CAN_TOP = ("function(w){try{const f=w.frameElement;if(!f)return true;const s=f.getAttribute('sandbox');"
+           "return s===null||s.indexOf('allow-top-navigation')>=0;}catch(e){return true;}}")
+# Where the frame can't leave: ask the address here (its cookie is set or
+# cleared by the answer), then reload the frame so the app reads it.
+STAY = "function(u,w){fetch(u,{credentials:'include'}).catch(function(){}).finally(function(){w.location.reload();});}"
 
 
 def _raw(markup: str) -> None:
@@ -154,12 +163,16 @@ def _raw(markup: str) -> None:
     st.html(markup)
     st.html("<script>(function(){"
             "const docs=[document];try{if(window.parent&&window.parent.document!==document)docs.push(window.parent.document)}catch(e){}"
-            f"const SEL={json.dumps(LEAVE_FRAME)};"
-            "const mark=d=>d.querySelectorAll(SEL).forEach(a=>{if(a.getAttribute('target')!=='_top')a.setAttribute('target','_top');});"
+            f"const SEL={json.dumps(LEAVE_FRAME)};const canTop={CAN_TOP};const stay={STAY};"
+            "const want=a=>canTop(a.ownerDocument.defaultView)?'_top':(a.classList.contains('si-google')?'_blank':'_self');"
+            "const mark=d=>d.querySelectorAll(SEL).forEach(a=>{const t=want(a);if(a.getAttribute('target')!==t)a.setAttribute('target',t);});"
             "for(const d of docs){mark(d);if(d.__gnLeave)continue;d.__gnLeave=true;"
             "new MutationObserver(()=>mark(d)).observe(d.body||d.documentElement,{childList:true,subtree:true});"
             "d.addEventListener('click',function(e){"
             "const a=e.target.closest&&e.target.closest(SEL);if(!a)return;"
+            "if(!canTop(a.ownerDocument.defaultView)){"   # a frame that can't leave:
+            "if(a.classList.contains('si-google')){a.setAttribute('target','_blank');a.setAttribute('rel','noopener');return;}"   # Google in a new tab
+            "e.preventDefault();stay(a.href,a.ownerDocument.defaultView);return;}"   # sign out / continue: here, then reload
             "a.setAttribute('target','_top');"            # the browser follows it (no preventDefault)
             "if(!a.classList.contains('si-google'))return;"
             "a.classList.add('is-busy');const t=a.querySelector('span');const was=t?t.textContent:'';"
@@ -176,8 +189,10 @@ def _raw(markup: str) -> None:
 
 
 def _go(url: str) -> None:
-    """Send the whole window (not just the app's frame) to url."""
-    st.html(f"<script>(window.top || window).location.replace({json.dumps(url)});</script>",
+    """Send the whole window (not just the app's frame) to url; inside a frame
+    that may not leave (Streamlit Cloud's), ask url from the frame and reload it."""
+    st.html(f"<script>(function(u){{const canTop={CAN_TOP};const stay={STAY};"
+            f"if(canTop(window))(window.top||window).location.replace(u);else stay(u,window);}})({json.dumps(url)});</script>",
             unsafe_allow_javascript=True)
     _raw(f'<p class="si-note">{tr("Continuing…")} <a class="si-continue" href="{html.escape(url)}">{tr("Continue")}</a></p>')
     st.stop()
@@ -208,7 +223,7 @@ def _reload_for_fresh_session(why: str) -> None:
     session here). If that didn't help, say so, with a way out, instead of
     reloading again."""
     logger.warning("session needs renewing (%s); reloading the page once", why)
-    st.html("<script>(function(){const w=window.top||window;let t=0;"
+    st.html(f"<script>(function(){{const canTop={CAN_TOP};const w=canTop(window)?(window.top||window):window;let t=0;"
             "try{t=+w.sessionStorage.getItem('gnRenewAt')||0}catch(e){}"
             "if(Date.now()-t>60000){try{w.sessionStorage.setItem('gnRenewAt',String(Date.now()))}catch(e){}"
             "w.location.reload();}})();</script>", unsafe_allow_javascript=True)

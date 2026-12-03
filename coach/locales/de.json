@@ -1478,7 +1478,7 @@
  "~25 min": "~25 Min.",
  "~40 min": "~40 Min.",
  "“Will you remember?” {a} → next answer": "„Wirst du dich erinnern?“ {a} → nächste Antwort",
- "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Missed ideas get practice, then a fresh set.": "„{opens}“ baut auf „{unit}“ auf. Zeig, dass du es als Ganzes gelernt hast: {n} Fragen aus seinen Lektionen, {mark} % zum Bestehen. Verpasste Ideen werden geübt, dann gibt es einen neuen Satz.",
+ "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Anything you get wrong gets practice first, then a fresh set.": "„{opens}“ baut auf „{unit}“ auf. Zeig, dass du es als Ganzes gelernt hast: {n} Fragen aus seinen Lektionen, {mark} % zum Bestehen. Verpasste Ideen werden geübt, dann gibt es einen neuen Satz.",
  "“{title}” is already one of your goals.": "„{title}“ ist bereits eines deiner Ziele.",
  "“{title}” is already one of your goals: resume it in Goals & Settings.": "„{title}“ ist bereits eines deiner Ziele: Setze es unter Ziele & Einstellungen fort.",
  "“{title}” is back on your list, paused. Resume it to learn it again.": "„{title}“ ist wieder auf deiner Liste, pausiert. Setze es fort, um es weiterzulernen.",

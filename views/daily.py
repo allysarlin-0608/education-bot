@@ -1147,8 +1147,8 @@ if not chat:
         with st.container(key="unit_gate"):
             st.html('<p class="hb-eyebrow">' + tr("Before the next unit") + "</p>"
                     + '<p class="hb-text">' + tr("“{opens}” builds on “{unit}”. Show you've learned it as a whole: "
-                                                 "{n} questions from its lessons, {mark}% to pass. Missed ideas get "
-                                                 "practice, then a fresh set.", opens=escape(gate["opens"]),
+                                                 "{n} questions from its lessons, {mark}% to pass. Anything you get "
+                                                 "wrong gets practice first, then a fresh set.", opens=escape(gate["opens"]),
                                                  unit=escape(gate["name"]), n=unitcheck.size(log, topic, gate),
                                                  mark=unitcheck.PASS_MARK) + "</p>")
             if st.button(tr("Take the unit check"), type="primary", key="gate_check", width="stretch"):

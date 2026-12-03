@@ -1478,7 +1478,7 @@
  "~25 min": "~25 دقيقة",
  "~40 min": "~40 دقيقة",
  "“Will you remember?” {a} → next answer": "«هل ستتذكر؟» {a} → الإجابة التالية",
- "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Missed ideas get practice, then a fresh set.": "«{opens}» مبني على «{unit}». أثبت أنك تعلّمته ككل: {n} سؤالًا من دروسه، {mark}% للنجاح. الأفكار الفائتة تُمارَس، ثم مجموعة جديدة.",
+ "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Anything you get wrong gets practice first, then a fresh set.": "«{opens}» مبني على «{unit}». أثبت أنك تعلّمته ككل: {n} سؤالًا من دروسه، {mark}% للنجاح. الأفكار الفائتة تُمارَس، ثم مجموعة جديدة.",
  "“{title}” is already one of your goals.": "«{title}» من أهدافك بالفعل.",
  "“{title}” is already one of your goals: resume it in Goals & Settings.": "«{title}» من أهدافك بالفعل: استأنفه من الأهداف والإعدادات.",
  "“{title}” is back on your list, paused. Resume it to learn it again.": "عاد «{title}» إلى قائمتك، متوقفًا مؤقتًا. استأنفه لتتعلّمه من جديد.",

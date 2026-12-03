@@ -1478,7 +1478,7 @@
  "~25 min": "~25 mnt",
  "~40 min": "~40 mnt",
  "“Will you remember?” {a} → next answer": "“Apakah kamu akan ingat?” {a} → jawaban berikutnya",
- "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Missed ideas get practice, then a fresh set.": "“{opens}” dibangun di atas “{unit}”. Tunjukkan bahwa kamu memahaminya secara utuh: {n} soal dari pelajarannya, {mark}% untuk lulus. Ide yang salah akan dilatih, lalu ada set baru.",
+ "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Anything you get wrong gets practice first, then a fresh set.": "“{opens}” dibangun di atas “{unit}”. Tunjukkan bahwa kamu memahaminya secara utuh: {n} soal dari pelajarannya, {mark}% untuk lulus. Ide yang salah akan dilatih, lalu ada set baru.",
  "“{title}” is already one of your goals.": "“{title}” sudah menjadi salah satu tujuan Anda.",
  "“{title}” is already one of your goals: resume it in Goals & Settings.": "“{title}” sudah menjadi salah satu tujuan Anda: lanjutkan di Tujuan & Pengaturan.",
  "“{title}” is back on your list, paused. Resume it to learn it again.": "“{title}” kembali ke daftar Anda, dalam keadaan dijeda. Lanjutkan untuk mempelajarinya lagi.",

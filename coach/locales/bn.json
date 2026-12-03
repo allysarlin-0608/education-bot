@@ -1478,7 +1478,7 @@
  "~25 min": "~২৫ মিনিট",
  "~40 min": "~৪০ মিনিট",
  "“Will you remember?” {a} → next answer": "“মনে থাকবে?” {a} → পরের উত্তর",
- "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Missed ideas get practice, then a fresh set.": "“{opens}” গড়ে উঠেছে “{unit}”-এর ওপর। দেখান যে পুরোটা শিখেছেন: এর পাঠ থেকে {n}টি প্রশ্ন, পাস করতে {mark}%। ভুল হওয়া ধারণার অনুশীলন হবে, তারপর নতুন সেট।",
+ "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Anything you get wrong gets practice first, then a fresh set.": "“{opens}” গড়ে উঠেছে “{unit}”-এর ওপর। দেখান যে পুরোটা শিখেছেন: এর পাঠ থেকে {n}টি প্রশ্ন, পাস করতে {mark}%। ভুল হওয়া ধারণার অনুশীলন হবে, তারপর নতুন সেট।",
  "“{title}” is already one of your goals.": "“{title}” আগেই আপনার লক্ষ্যগুলোর একটি।",
  "“{title}” is already one of your goals: resume it in Goals & Settings.": "“{title}” আগেই আপনার লক্ষ্যগুলোর একটি: লক্ষ্য ও সেটিংসে আবার চালু করুন।",
  "“{title}” is back on your list, paused. Resume it to learn it again.": "“{title}” আপনার তালিকায় ফিরেছে, বিরতিতে। আবার শিখতে চালু করুন।",

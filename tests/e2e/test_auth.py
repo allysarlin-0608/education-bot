@@ -256,3 +256,88 @@ def test_account_menu_settings_and_sign_out(public_app, pages, width):
     p.page.goto(app.url + "/settings")                  # nothing behind the sign-in once signed out
     flows.idle(p.page, 40)
     assert "Continue with Google" in text(p) and email not in text(p)
+
+
+# Streamlit Cloud shows the app in a sandboxed frame that may open new tabs but
+# may not send the whole window elsewhere (its sandbox, as served in December 2026).
+CLOUD_SANDBOX = ("allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-same-origin "
+                 "allow-scripts allow-downloads")
+
+
+def in_cloud_frame(p, app):
+    """Open the app the way Streamlit Cloud does: a page on the app's own address
+    holding it in that frame. Returns the frame."""
+    wrapper = app.url + "/__cloud_frame"
+    p.page.route(wrapper, lambda r: r.fulfill(
+        content_type="text/html",
+        body=f'<!doctype html><body style="margin:0"><iframe id="app" src="{app.url}/" sandbox="{CLOUD_SANDBOX}" '
+             f'style="border:0;width:100%;height:100vh"></iframe></body>'))
+    p.page.goto(wrapper)
+    for _ in range(100):
+        frame = next((f for f in p.page.frames if f != p.page.main_frame and f.url.startswith(app.url)), None)
+        if frame is not None:
+            frame.wait_for_load_state()
+            return frame
+        p.page.wait_for_timeout(100)
+    raise AssertionError("the frame never loaded")
+
+
+def test_in_clouds_frame_google_opens_a_new_tab(public_app, pages):
+    """BUG-031: inside Streamlit Cloud's frame, Continue with Google did nothing:
+    the frame may not send the whole window to Google. Google now opens in a
+    new tab, where sign-in finishes; the page she was on stays as it was."""
+    app = public_app
+    email = new_email("cloudg")
+    invite(app, email)
+    p = pages(width=1440)
+    frame = in_cloud_frame(p, app)
+    google = frame.locator("a.si-google")
+    google.wait_for(timeout=30000)
+    assert google.get_attribute("target") == "_blank", "in Cloud's frame Google opens in a new tab"
+    with p.page.context.expect_page(timeout=15000) as opened:
+        google.click()
+    tab = opened.value
+    tab.wait_for_selector("#gemail", timeout=20000)
+    tab.fill("#gemail", email)
+    tab.click("#gcontinue")
+    tab.wait_for_load_state()
+    assert flows.wait_text(tab, "Get started", 30), "signed in, in the new tab"
+    assert p.page.url.endswith("/__cloud_frame"), "the page she was on didn't try to leave"
+
+
+def test_in_clouds_frame_email_sign_in_and_sign_out_stay_in_the_frame(public_app, pages):
+    """BUG-031: the steps after an email sign-in and Sign out sent the whole
+    window elsewhere, which Cloud's frame refuses. They now finish inside the
+    frame and reload it."""
+    app = public_app
+    email = new_email("cloude")
+    app.post("/__user", {"email": email, "password": PASSWORD})
+    p = pages(width=1440)
+    frame = in_cloud_frame(p, app)
+    frame.get_by_label("Email", exact=True).wait_for(timeout=30000)
+    frame.get_by_label("Email", exact=True).fill(email)
+    frame.get_by_label("Password", exact=True).fill(PASSWORD)
+    frame.get_by_role("button", name="Sign in", exact=True).click()
+    frame = next(f for f in p.page.frames if f != p.page.main_frame)
+    assert flows.wait_text(frame, "Get started", 30), "signed in inside the frame"
+    assert p.page.url.endswith("/__cloud_frame")
+    assert any(c["name"] == "_streamlit_user" for c in p.page.context.cookies()), "the session cookie is set"
+    # already set up (as flows.onboard does), so the app shows its account menu
+    app.seed_settings(email, {"subjects": ["philosophy"], "units_per_day": 3, "reading_enabled": False})
+    frame.evaluate("location.reload()")
+    frame = next(f for f in p.page.frames if f != p.page.main_frame)
+    frame.wait_for_load_state()
+    menu = frame.locator(".st-key-account_menu button").first
+    menu.wait_for(timeout=15000)
+    menu.click()
+    out = frame.locator("a.acct-out")
+    out.wait_for(timeout=10000)
+    assert out.get_attribute("target") == "_self"
+    out.click()
+    for _ in range(60):
+        frame = next(f for f in p.page.frames if f != p.page.main_frame)
+        if flows.wait_text(frame, "Continue with Google", 1):
+            break
+    assert flows.wait_text(frame, "Continue with Google", 5), "signed out: the sign-in page, in the frame"
+    assert p.page.url.endswith("/__cloud_frame")
+    assert not any(c["name"] == "_streamlit_user" for c in p.page.context.cookies()), "the session cookie is gone"

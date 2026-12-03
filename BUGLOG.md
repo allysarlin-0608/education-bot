@@ -31,13 +31,14 @@ Status: open · fixed (commit) · needs decision.
 | BUG-021 | P1 | Today, two tabs or two devices | A tab loaded earlier wrote the lesson a second time and could overwrite the day | fixed (5e01a0e) |
 | BUG-022 | P1 | Reading, two tabs or two devices | A tab loaded earlier could erase a reading day checked in another tab | fixed (d2a4a7e) |
 | BUG-023 | P2 | Settings, two tabs or two devices | A change in one tab put back settings changed in another | fixed (5c29321) |
-| BUG-024 | P0 | Sign-in (Streamlit Cloud, Safari) | Continue with Google stayed on 'Opening Google…' and never opened Google | fixed (5d01789) — waiting for your check on the iPad |
+| BUG-024 | P0 | Sign-in (Streamlit Cloud, Safari) | Continue with Google stayed on 'Opening Google…' and never opened Google | superseded by BUG-031 (the target="_top" link is refused in every browser now) |
 | BUG-025 | P0 | Sign-in (Supabase settings) | Google sign-in ended on Supabase's 500 'unexpected_failure' | waiting for you: fix the Site URL in Supabase, then sign in |
 | BUG-026 | P2 | Search | Issue E: the first Enter sometimes didn't search (and could leave the box empty) | fixed (0e2e795) |
 | BUG-027 | P2 | Today (chat box) | Issue F: the floating chat box covered Retry (and other new controls) | fixed (aa01909) |
 | BUG-028 | P1 | Settings (subject showcase) | Issue C: the showcase said 'Not chosen' for a subject Starting level listed as chosen | fixed (18e3af0) |
 | BUG-029 | P0 | Today / quiz | Issue A: the first 'Take the quiz' often failed with 'didn't manage' | fixed (5a998f7) — real-model check pending |
 | BUG-030 | P0 | Course map (Today, Progress → Subjects) | AttributeError: ui.open_course: new pages ran on an old copy of coach.ui after an update | fixed — see commit |
+| BUG-031 | P0 | Sign-in (Streamlit Cloud) | Continue with Google did nothing; the email sign-in's last step and Sign out couldn't leave Cloud's frame either | fixed in code — live check waits for the test Supabase project to be restored |
 
 ## Details
 
@@ -367,3 +368,15 @@ Status: open · fixed (commit) · needs decision.
 - **Fix:** coach/__init__.py notes each module's file time when it loads; freshen() at the top of every run drops every coach module (except the server's routes) when any file is newer, so the run loads the new code whole; sessions rebuild their store with it (ui.make_store)
 - **Files changed:** coach/__init__.py, gnosis.py, coach/ui.py
 - **Covered by:** tests/test_freshen.py; tests/e2e/test_course.py::test_every_way_in_on_every_device (390/820/1180/1440)
+
+### BUG-031 (P0) — Continue with Google did nothing on the test site (Streamlit Cloud's frame)
+- **Page / flow:** Sign-in → Continue with Google; the step after an email sign-in; Sign out (test site on streamlit.app)
+- **Status:** fixed in code; the live check waits until the test Supabase project is reachable again (below)
+- **Steps to reproduce:** the test site in any browser → Continue with Google
+- **Expected:** Google's sign-in page opens
+- **Actual:** the button says it is opening Google, then only "If Google didn't open, open it in a new tab" appears. The browser console: "Unsafe attempt to initiate navigation for frame … from frame …/~/+/"
+- **Root cause:** Streamlit Cloud shows the app in a frame whose sandbox allows new tabs (allow-popups, allow-popups-to-escape-sandbox) but not navigating the whole window (no allow-top-navigation). BUG-024's fix relied on target="_top" links, which that sandbox now refuses in Chromium as well as Safari. The scripts that sent the window to the email sign-in's last step (`_go`) and that renewed the session (`_reload_for_fresh_session`) were refused the same way. Locally there is no frame, so every test passed.
+- **Also found (not in the code):** the test Supabase project's address (mabrvesxnkddehcxbibq.supabase.co) did not resolve at all on 2026-12-03 (Google's public DNS: NXDOMAIN), which is how Supabase shows a paused free project. Until it is restored in the Supabase dashboard, no sign-in or save on the test site can work, so the "new tab" link ended on a browser error page.
+- **Fix:** coach/auth.py looks at the frame it is in: where it may not leave, Google opens in a new tab (target=_blank), where sign-in finishes; Sign out and the email sign-in's last step are asked from inside the frame (fetch, which sets or clears the cookie) and the frame is reloaded; session renewal reloads the frame. Where the window may be navigated (no frame, or a frame that allows it), nothing changes.
+- **Files changed:** coach/auth.py, tests/e2e/test_auth.py; wording in views/daily.py and coach/locales/*.json (the unit gate's "Missed ideas …", which the no-guilt test caught once its history passed the unit-gate start date)
+- **Covered by:** tests/e2e/test_auth.py::test_in_clouds_frame_google_opens_a_new_tab, ::test_in_clouds_frame_email_sign_in_and_sign_out_stay_in_the_frame (the app inside a frame with Cloud's exact sandbox; both fail on the previous code with the live site's error)

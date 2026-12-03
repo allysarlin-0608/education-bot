@@ -1478,7 +1478,7 @@
  "~25 min": "约 25 分钟",
  "~40 min": "约 40 分钟",
  "“Will you remember?” {a} → next answer": "“你会记得吗？”{a} → 下一次作答",
- "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Missed ideas get practice, then a fresh set.": "“{opens}”建立在“{unit}”之上。证明你整体学会了：{n} 题来自它的课程，{mark}% 通过。答错的观念会先练习，再换一组新题目。",
+ "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Anything you get wrong gets practice first, then a fresh set.": "“{opens}”建立在“{unit}”之上。证明你整体学会了：{n} 题来自它的课程，{mark}% 通过。答错的观念会先练习，再换一组新题目。",
  "“{title}” is already one of your goals.": "「{title}」已经是你的目标之一了。",
  "“{title}” is already one of your goals: resume it in Goals & Settings.": "「{title}」已经是你的目标之一：请到「目标与设置」恢复它。",
  "“{title}” is back on your list, paused. Resume it to learn it again.": "「{title}」回到你的清单了，目前是暂停状态。恢复后就能继续学。",

@@ -1478,7 +1478,7 @@
  "~25 min": "~25 मिनिटे",
  "~40 min": "~40 मिनिटे",
  "“Will you remember?” {a} → next answer": "“लक्षात राहील?” {a} → पुढचे उत्तर",
- "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Missed ideas get practice, then a fresh set.": "“{opens}” हे “{unit}” वर आधारित आहे. तुम्ही ते संपूर्ण शिकलात हे दाखवा: त्याच्या धड्यांतून {n} प्रश्न, उत्तीर्ण होण्यासाठी {mark}%. चुकलेल्या कल्पनांचा सराव होईल, मग नवीन संच.",
+ "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Anything you get wrong gets practice first, then a fresh set.": "“{opens}” हे “{unit}” वर आधारित आहे. तुम्ही ते संपूर्ण शिकलात हे दाखवा: त्याच्या धड्यांतून {n} प्रश्न, उत्तीर्ण होण्यासाठी {mark}%. चुकलेल्या कल्पनांचा सराव होईल, मग नवीन संच.",
  "“{title}” is already one of your goals.": "“{title}” आधीच तुमच्या ध्येयांपैकी एक आहे.",
  "“{title}” is already one of your goals: resume it in Goals & Settings.": "“{title}” आधीच तुमच्या ध्येयांपैकी एक आहे: ध्येये आणि सेटिंग्जमध्ये पुन्हा सुरू करा.",
  "“{title}” is back on your list, paused. Resume it to learn it again.": "“{title}” तुमच्या यादीत परत आले आहे, थांबवलेले. पुन्हा शिकण्यासाठी ते सुरू करा.",

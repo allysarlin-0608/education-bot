@@ -1478,7 +1478,7 @@
  "~25 min": "~25 منٹ",
  "~40 min": "~40 منٹ",
  "“Will you remember?” {a} → next answer": "“کیا یاد رہے گا؟” {a} → اگلا جواب",
- "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Missed ideas get practice, then a fresh set.": "“{opens}” “{unit}” پر بنا ہے۔ دکھائیں کہ آپ نے اسے پورا سیکھا ہے: اس کے اسباق سے {n} سوال، پاس ہونے کے لیے {mark}%۔ جو خیال رہ گئے ان کی مشق ہوگی، پھر نیا سیٹ۔",
+ "“{opens}” builds on “{unit}”. Show you've learned it as a whole: {n} questions from its lessons, {mark}% to pass. Anything you get wrong gets practice first, then a fresh set.": "“{opens}” “{unit}” پر بنا ہے۔ دکھائیں کہ آپ نے اسے پورا سیکھا ہے: اس کے اسباق سے {n} سوال، پاس ہونے کے لیے {mark}%۔ جو خیال رہ گئے ان کی مشق ہوگی، پھر نیا سیٹ۔",
  "“{title}” is already one of your goals.": "“{title}” پہلے سے آپ کے اہداف میں ہے۔",
  "“{title}” is already one of your goals: resume it in Goals & Settings.": "“{title}” پہلے سے آپ کے اہداف میں ہے: اسے اہداف اور ترتیبات میں دوبارہ شروع کریں۔",
  "“{title}” is back on your list, paused. Resume it to learn it again.": "“{title}” آپ کی فہرست میں واپس ہے، رکا ہوا۔ دوبارہ سیکھنے کے لیے اسے شروع کریں۔",
