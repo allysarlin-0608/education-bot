@@ -44,6 +44,7 @@ accessibility, architecture, performance · P3 polish. Earlier issues
 | ISS-035 | P2 | Tests | The iPad-landscape tests (1180) ran as a desktop with a mouse, and nothing checked for text drawn over text | fixed |
 | ISS-036 | P1 | Settings / Setup on iPad | The subject list scrolled in a thin strip under the fixed subject picture on a wide, short screen (iPad on its side) | fixed |
 | ISS-037 | P2 | Accessibility | The page's scrolling area showed no focus ring from the keyboard (hidden from the check by shadows inside it) | fixed |
+| ISS-111 | P2 | Layout / IA | Pages were one narrow column with the same parts everywhere; a sidebar repeated Home on every page; two navigations listed the same pages; research, assessments, certificates and portfolio did not exist | fixed (December 2026 redesign, docs/design/REDESIGN_2026-12.md) |
 
 ## Details
 

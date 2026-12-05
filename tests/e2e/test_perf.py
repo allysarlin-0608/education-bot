@@ -68,10 +68,15 @@ def until(page, check, timeout=15):
 
 
 def text_has(page, s):
-    return lambda: s in page.evaluate("document.body.innerText")
+    """s, or any of s when it is a tuple (Today offers the lesson, or the unit check before it)."""
+    alts = s if isinstance(s, tuple) else (s,)
+    return lambda: any(a in page.evaluate("document.body.innerText") for a in alts)
 
 
-@pytest.mark.parametrize("path,marker", [("/", "Start this lesson"), ("/records", "Longest streak"),
+TODAY = ("Start this lesson", "Take the unit check")
+
+
+@pytest.mark.parametrize("path,marker", [("/", TODAY), ("/records", "Longest streak"),
                                          ("/settings", "Daily pace"), ("/reading", "Start a new book"),
                                          ("/subject?subject=philosophy", "Where you are")])
 def test_page_load(public_app, learner, path, marker):
@@ -91,7 +96,7 @@ def test_page_load(public_app, learner, path, marker):
 @pytest.mark.parametrize("name,frm,to_label,marker", [
     ("nav Today→Progress", "/", "Record", "Longest streak"),
     ("nav Progress→Settings", "/records", "Goals", "Daily pace"),
-    ("nav Settings→Today", "/settings", "Home", "Start this lesson"),
+    ("nav Settings→Today", "/settings", "Home", TODAY),
     ("nav Today→Reading", "/", "Reading", "Start a new book"),
 ])
 def test_navigation(public_app, learner, name, frm, to_label, marker):
@@ -101,8 +106,14 @@ def test_navigation(public_app, learner, name, frm, to_label, marker):
     for _ in range(N):
         page.goto(public_app.url + frm)
         flows.idle(page)
+        label = flows.FULL.get(to_label, to_label)
+        if label == "Today":
+            link = page.locator('.st-key-topnav [data-testid="stPageLink-NavLink"]', has_text=label).first
+        else:                              # (the panel opened first: the move itself is what is timed)
+            flows.open_menu(learner, "learning")
+            link = page.locator(".st-key-nav_learning_list").get_by_role("link", name=label, exact=True).last
         t0 = time.time()
-        page.locator('.st-key-topnav [data-testid="stPageLink-NavLink"]', has_text=to_label).first.click()
+        link.click()
         until(page, text_has(page, marker))
         xs.append(time.time() - t0)
         flows.idle(page)
@@ -115,6 +126,7 @@ def test_calendar_day_and_month(public_app, learner):
     page = learner.page
     page.goto(public_app.url + "/records")
     flows.idle(page)
+    flows.settle(page)
     days, months = [], []
     for k in range(N):
         buttons = page.locator('[class*="st-key-cal_20"][class*="_done"] button, [class*="st-key-cal_20"][class*="_partial"] button')
@@ -144,6 +156,7 @@ def test_progress_views(public_app, learner):
     page = learner.page
     page.goto(public_app.url + "/records")
     flows.idle(page)
+    flows.settle(page)
     xs = []
     for k in range(N):
         view, marker = [("Sessions", "sessions"), ("Subjects", " written so far"), ("Day", "Completed")][k % 3]
@@ -161,6 +174,7 @@ def test_settings_pick(public_app, learner):
     page = learner.page
     page.goto(public_app.url + "/settings")
     flows.idle(page)
+    flows.settle(page)                    # (the page's entrance ends first: the pick is what is timed)
     xs = []
     for k in range(N):
         name = ["Focused", "Steady"][k % 2]
@@ -181,7 +195,7 @@ def test_search(public_app, learner):
     flows.idle(page)
     xs = []
     for k in range(N):
-        page.get_by_role("button", name="Search").first.click()
+        flows.open_search(learner)
         box = page.get_by_placeholder("Lessons, goals, review cards, books, your notes…")
         box.wait_for()
         box.fill(["seed", "key idea", "philosophy", "grows"][k % 4])

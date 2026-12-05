@@ -92,15 +92,23 @@ def test_retake_placement_and_cancel(public_app, pages):
     assert settings_row(app, email)["subject_levels"]["philosophy"] == "Intermediate"
 
 
+def reading_link(p) -> bool:
+    """Whether My Learning's panel links to the Reading Plan page (not to the switch that turns it on)."""
+    flows.open_menu(p, "learning")
+    n = p.page.locator(".st-key-nav_learning_list").get_by_role("link", name="Reading Plan", exact=True).count()
+    flows.close_menu(p)
+    return n > 0
+
+
 def test_reading_toggle_adds_and_removes_the_page(public_app, pages):
     covers("W-settings-set_reading", "W-records-views_reading_py")
     app = public_app
     p, email = person(app, pages)
-    assert "Reading" not in p.page.locator(".st-key-topnav").inner_text()
+    assert not reading_link(p)
     p.page.locator('.st-key-set_sec_reading [role="switch"], .st-key-set_sec_reading input').first.check(force=True)
     flows.idle(p.page)
     assert settings_row(app, email)["reading_enabled"] is True
-    assert flows.wait_text(p.page, "Reading", 5) and "Reading" in p.page.locator(".st-key-topnav").inner_text()
+    assert flows.wait_text(p.page, "Reading", 5) and reading_link(p), "Reading Plan is a page in My Learning now"
     flows.go(p, app, "Record")
     p.page.get_by_role("radio", name="Subjects").or_(p.page.get_by_role("button", name="Subjects", exact=True)).first.click()
     flows.idle(p.page)
@@ -111,7 +119,7 @@ def test_reading_toggle_adds_and_removes_the_page(public_app, pages):
     p.page.locator('.st-key-set_sec_reading [role="switch"], .st-key-set_sec_reading input').first.uncheck(force=True)
     flows.idle(p.page)
     assert settings_row(app, email)["reading_enabled"] is False
-    assert "Reading" not in p.page.locator(".st-key-topnav").inner_text()
+    assert not reading_link(p)
 
 
 def test_enter_a_world_from_settings(public_app, pages):
@@ -212,7 +220,7 @@ def test_personal_mode_has_no_account_sections(personal_app, pages):
         flows.onboard(p)
         flows.open_app(p, app, "/account")
     t = text(p)
-    assert "Account" in t and "no account to sign in to" in t and "Your data" not in t and "Invites" not in t
+    assert "account" in t.lower() and "no account to sign in to" in t and "Your data" not in t and "Invites" not in t
 
 
 @pytest.mark.parametrize("width", [390, 1024])
@@ -240,7 +248,7 @@ def _agree(p, app, topic, name, email):
     progress = page.locator(".st-key-subj_list").inner_text()
     assert (name in progress) == chosen, (progress[:200], stored)
     flows.go(p, app, "Home")
-    today_subject = page.locator(".st-key-course_card").inner_text()
+    today_subject = page.locator(".mh-t").first.inner_text()          # (Today's title is the subject)
     from coach import core
     assert any(core.TOPICS[t] in today_subject for t in stored), (today_subject[:80], stored)
     return stored

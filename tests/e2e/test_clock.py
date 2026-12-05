@@ -36,14 +36,14 @@ def test_midnight_with_the_page_open(public_app, pages, clock):
     flows.sign_in(p, app, email=email)
     flows.onboard(p, subjects=("Philosophy", "Astronomy"))
     flows.open_app(p, app)
-    assert flows.wait_text(p.page, f"{D:%B} {D.day}")
+    assert flows.wait_text(p.page, f"{D:%B} {D.day}", ci=True)
     flows.pass_lesson(p)                            # one lesson passed on D
     clock(D + timedelta(days=1), "16:01:00")        # 00:01 the next day, same page
     flows.button(p, "Next lesson →")                # the next action happens after midnight
     flows.open_app(p, app)
     t = p.page.evaluate("document.body.innerText")
     nxt = D + timedelta(days=1)
-    assert f"{nxt:%B} {nxt.day}" in t, "after midnight Today shows the new day"
+    assert f"{nxt:%B} {nxt.day}".lower() in t.lower(), "after midnight Today shows the new day"
     assert "Astronomy" in t, "the new day has the next subject in turn"
     saved = entries(app, email)
     assert [e["date"] for e in saved] == [D.isoformat()], "the lesson stays on the day it was taken"
@@ -59,8 +59,7 @@ def test_midnight_with_the_page_open(public_app, pages, clock):
 def current_streak(p, app):
     """The streak as the Learning Record shows it (Home doesn't: ISS-110)."""
     flows.open_app(p, app, "/records")
-    figures = p.page.evaluate("""() => Object.fromEntries([...document.querySelectorAll('.figure')].map(f =>
-        [f.querySelector('.figure-label').innerText.trim(), f.querySelector('.figure-value').innerText.replace(/\\s+/g, ' ').trim()]))""")
+    figures = flows.figures(p.page)
     return figures["Current streak"]
 
 
@@ -85,8 +84,7 @@ def test_a_completed_day_then_the_next_morning(public_app, pages, clock):
     clock(D + timedelta(days=3), "01:00:00")        # a day missed
     flows.go(p, app, "Record")
     flows.open_app(p, app, "/records")
-    figures = p.page.evaluate("""() => Object.fromEntries([...document.querySelectorAll('.figure')].map(f =>
-        [f.querySelector('.figure-label').innerText.trim(), f.querySelector('.figure-value').innerText.replace(/\\s+/g, ' ').trim()]))""")
+    figures = flows.figures(p.page)
     assert figures["Current streak"] == "0 days" and figures["Longest streak"] == "2 days", figures
 
 
@@ -150,7 +148,7 @@ def test_a_lesson_not_passed_continues_the_next_day_on_the_same_record(public_ap
     clock(nxt, "02:00:00")
     app.reset_calls()
     flows.open_app(p, app)
-    assert flows.wait_text(page, f"{nxt:%B} {nxt.day}")
+    assert flows.wait_text(page, f"{nxt:%B} {nxt.day}", ci=True)
     text = page.evaluate("document.body.innerText")
     assert "Start this lesson" not in text and "Key Idea" in text, "the lesson comes back as it was"
     assert "Good question" in text, "with its chat"

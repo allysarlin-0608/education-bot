@@ -266,6 +266,9 @@ def menu(p, label):
             tap(p, link.last)
             idle(p.page)
             return
+        if p.page.locator(f".st-key-nav_{area}_list .mn-here", has_text=label).count():
+            close_menu(p)                 # (the page she is on: marked, not linked)
+            return
         close_menu(p)
     raise AssertionError(f"no page called {label!r} in any area")
 
@@ -480,3 +483,21 @@ def open_panel(p, label):
     if summary.evaluate("s => !s.parentElement.open"):
         tap(p, summary)
         idle(p.page)
+
+
+def figures(page) -> dict:
+    """The record's oversized numbers, {label: value} (the label as written,
+    whatever case the page sets it in)."""
+    return page.evaluate("""() => Object.fromEntries([...document.querySelectorAll('.fg')].map(f =>
+        [f.querySelector('.fg-l').textContent.trim(), f.querySelector('.fg-v').innerText.replace(/\\s+/g, ' ').trim()]))""")
+
+
+def settle(page):
+    """Let the entrance motion end (on a slow machine: every finite motion)."""
+    page.wait_for_timeout(600)
+    try:
+        page.wait_for_function("""() => document.getAnimations().every(a =>
+            a.playState !== 'running' || a.effect.getComputedTiming().iterations === Infinity)""", timeout=5000)
+    except Exception:
+        pass
+

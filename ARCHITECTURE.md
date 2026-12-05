@@ -150,18 +150,33 @@ nearest new step (`settings.MOVED`, `settings._step_of`). The setup's
 widgets are always drawn from the draft (not from a widget's remembered
 value), so a step left and come back to shows her answers as kept.
 
-**The navigation** (`gnosis.py`, `coach/topnav.py`): the bar holds the pages
-of every day (Home, Review, Reading, Record, Goals); **Menu** holds every part,
-grouped (`topnav.SECTIONS`: Learn, Practice, Progress, You), each a link to
-the one page that does it. Each name says one thing (ISS-088), and each
-thing is in one place (ISS-098): Courses is what she learns and what comes
-next in each, Goals & Settings is what she learns and which day it comes on
-(Your days), and the Learning Record is her history and her week. The old
-addresses /path (Schedule) and /week (Your week) still work: they open
-Goals & Settings and the Record's week tab.
+**The navigation** (`gnosis.py`, `coach/topnav.py`; December 2026 redesign,
+docs/design/REDESIGN_2026-12.md): the bar holds **Today**, then GNOSIS's three
+areas, each a panel of its pages with one line of metadata (`topnav.SECTIONS`):
+**Discover** (Subjects, Topics, Math Curriculum), **My Learning** (Today,
+Learning plan, Learning map, Practice, Review cards, Reading Plan, Learning
+Record) and **Research** (Projects, Assessments, Certificates, Portfolio);
+Account is in the avatar menu. The page's area is marked in the bar
+(`#nav-area`, `topnav.AREA_OF`); cards due put a dot on My Learning. On a
+narrow phone the bar's Search moves to the top of Discover's panel. The old
+sidebar (today on every page) is gone: Home shows the day. Each name says one
+thing (ISS-088), and each thing is in one place (ISS-098). The old addresses
+/path (Schedule) and /week (Your week) still work: they open the Learning plan
+and the Record's week tab.
+
+**Research & Development** (`coach/research.py`; ISS-111): projects are kept
+in her `learner_prefs` row (`prefs["projects"]`, checked by
+`research.parse_projects`), so no table was added; assessments, certificates
+and the portfolio are derived from her record and preferences each time, so
+they cannot disagree with it. No AI call on these pages.
 
 | Section | Page | Concept |
 |---|---|---|
+| Topics | `topics.py` (/topics) | every subject's topics in one index; opens the learning map |
+| Research | `research.py` (/research) | her projects: a dated log, sources, findings, shown in the portfolio or not |
+| Assessments | `assessments.py` (/assessments) | every lesson check, unit check, placement and capstone, by subject |
+| Certificates | `certificates.py` (/certificates) | a unit check passed, a course finished, a capstone that met its rubric |
+| Portfolio | `portfolio.py` (/portfolio) | the projects she shows and the capstones she handed in |
 | Home | `daily.py` (/) | today's lessons; with more than one turn, today's and tomorrow's and a way to change the order |
 | Courses | `subjects.py` (/courses) | every course of hers, its progress, the lesson that comes next, its course map |
 | Goals & Settings | `settings.py` (/settings) | her goals (pause, resume, remove, bring back), the order of her days, pace, levels, reminders, reading on/off |
@@ -647,25 +662,34 @@ Secrets come from Streamlit secrets or the environment (`appconfig.get_setting`)
 refused), `GROQ_API_KEY`, `APP_PASSWORD`, `APP_MODE=public`. None is ever
 logged or shown. `.streamlit/config.toml` caps uploads at 20 MB.
 
-## Visual system (quiet minimalism)
+## Visual system (quiet minimalism, December 2026 compositions)
 
-All in `coach/style.py`, tokens in `:root`; the existing typefaces are kept.
-- **Solid and flat**: black, white and grey (`--env` the page, `--surface`
-  one solid step of grey, `--surface-2` pressed); no glass, blur, gradient,
-  glow or shadow. Colour only where it means something.
-- **No borders by default**: `--line-1/2/3` are transparent; structure comes
-  from type, spacing, alignment and a change of surface (the sidebar is
-  `--surface`). `--rule` is the one hairline kept for a real need.
-- **Geometry follows function**: structure, images and the rule under a
-  choice are square; a button 6px (`--radius-small`), a field or the chat box
-  8px (`--radius-field`), a menu or toast 8px, a dialog 12px; an avatar round.
+All in `coach/style.py` (tokens in `:root`) plus `coach/design.py` (added after
+it): black, white and grey, dark first; the typefaces are kept.
+- **Compositions** (`coach/layout.py`, `layout.page(kind)`): editorial (Home,
+  Subjects: wide measure, oversized serif statement), grid (Topics,
+  Certificates, Portfolio: uneven tiles on hairlines), workspace (Learning
+  plan, Practice, Research: a margin of section names), reading (Reading Plan,
+  capstone, and Home's lesson column at 760px), flow (Learning map, unit check,
+  where to start: a vertical path of stages), data (Record, Assessments,
+  Profile: oversized numbers first).
+- **Pieces**: masthead (small capitals, title, lede, metadata), section mark
+  (hairline, number, name), figures (one lead number), flow, bar rows, heat
+  strip, tiles, exhibits (`.dc`). No cards, badges or decorative gradients.
+- **Geometry follows function**: structure square; a button 6px, a field 8px,
+  a menu 8px, a dialog 12px; an avatar round.
 - **Controls**: primary solid ink (one per screen), secondary a grey surface,
-  tertiary words only; decorative icons removed (text says it). Fields are
-  grey surfaces whose ink edge appears only in use.
-- **Choices** (switches, the page bar): the chosen word in full ink over a
-  2px ink rule. **Progress**: a 3px ink bar on `--track`.
-- Motion only for continuity (no bounce or zoom); none under
-  `prefers-reduced-motion`.
+  tertiary words only, underlined on hover from the left.
+- **Motion** (`design.MOTION`, "a private museum after dark"): four timing
+  scales (160 / 340 / 680 / 1050 ms) and three curves (weight, door, light).
+  `gnosis.py` marks how a page was reached (`#pg-move`: first, room, step,
+  stay; and the way along the bar). First visit: the dark lifts, the name,
+  then the bar. Another area: the lights dip and the content comes from the
+  side she moved toward. A step within an area: a quiet fade. Titles rise out
+  of their own edge, exhibits' objects are exposed before their words, numbers
+  set down, bars drawn, the half-year swept in. The lesson and reading pages
+  only settle once. Only opacity, transform, clip-path and masks move; no kept
+  transforms; nothing under `prefers-reduced-motion`.
 
 ## Tests and deployment
 

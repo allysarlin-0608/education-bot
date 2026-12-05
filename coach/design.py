@@ -21,7 +21,7 @@ SYSTEM = """
   max-width: var(--measure-wide) !important; padding-left: clamp(16px, 4vw, 56px); padding-right: clamp(16px, 4vw, 56px);
 }
 :root:has(.pg-kind[data-kind="reading"]) .stMainBlockContainer { max-width: var(--measure-read) !important; }
-:root:has(.pg-kind[data-kind="reading"]) .stApp :is(p, li) { font-size: 1.0625rem; line-height: 1.72; }
+:root:has(.pg-kind[data-kind="reading"]) .stMainBlockContainer :is(p, li):not(.st-key-topnav *, [data-testid="stPopoverBody"] *) { font-size: 1.0625rem; line-height: 1.72; }
 :root:has(.pg-kind[data-kind="flow"]) .stMainBlockContainer { max-width: 880px !important; }
 /* a workspace: each section's name in a wide margin, its working column beside it */
 @media (min-width: 900px) {
@@ -66,6 +66,7 @@ SYSTEM = """
 .fgs:has(.fg-lead) .fg { flex: 1 1 96px; justify-content: flex-end; }
 .fgs:has(.fg-lead) .fg-lead { flex: 2.2 1 240px; }
 .fg-lead .fg-v { font-size: clamp(4rem, 8vw, 7.5rem); letter-spacing: -0.03em; }
+.fgs:has(.fg-lead) .fg:not(.fg-lead) .fg-v { font-size: clamp(1.625rem, 2.3vw, 2.25rem); white-space: nowrap; }
 @media (max-width: 640px) {
   .fgs { grid-template-columns: 1fr 1fr; }
   .fgs:has(.fg-lead) .fg { flex: 1 1 40%; }
@@ -88,7 +89,7 @@ SYSTEM = """
 .fl-n { width: 44px; height: 30px; display: grid; place-items: center; font-family: "Newsreader", serif; font-size: 0.9375rem;
   color: var(--label-3); font-variant-numeric: lining-nums tabular-nums; }
 .fl[data-state="done"] .fl-n { color: var(--label-2); }
-.fl[data-state="here"] .fl-n { color: var(--env); background: var(--strong); border-radius: 15px; font-weight: 400; }
+.fl[data-state="here"] .fl-n { color: var(--env); background: var(--strong); width: 30px; margin-left: 7px; border-radius: 50%; font-weight: 400; }
 .fl-t { margin: 3px 0 0 !important; font-size: 1rem !important; color: var(--label-2); }
 .fl[data-state="here"] .fl-t, .fl[data-state="done"] .fl-t { color: var(--label); }
 .fl[data-state="here"] .fl-t { font-weight: 500; }
@@ -390,15 +391,19 @@ MOTION = """
 .tile:nth-child(2) { animation-delay: 90ms; } .tile:nth-child(3) { animation-delay: 170ms; } .tile:nth-child(n+4) { animation-delay: 240ms; }
 
 /* ---- the reading room: the lesson stands still; only the whole settles, once, quietly ---- */
+@media (prefers-reduced-motion: no-preference) {
 :root:has(.pg-kind[data-kind="reading"]) .stMainBlockContainer > [data-testid="stVerticalBlock"] > :not(:has(> .st-key-topnav)),
 :root:has(.st-key-course_card) .stMainBlockContainer > [data-testid="stVerticalBlock"] > :not(:has(> .st-key-topnav)):not(:has(.st-key-course_card)) {
   animation: m-step 520ms var(--e-light) backwards !important; animation-delay: 0ms !important;
 }
+}
 
 /* ---- micro-interactions: precise, tactile, never bouncing ---- */
+@media (prefers-reduced-motion: no-preference) {
 .stButton button, .stFormSubmitButton button, .stDownloadButton button, [data-testid="stPopover"] button {
   transition: background-color var(--m-micro) var(--e-light), color var(--m-micro) var(--e-light),
               border-color var(--m-micro) var(--e-light), transform var(--m-micro) var(--e-weight) !important;
+}
 }
 .stButton button:active:not(:disabled), .stFormSubmitButton button:active:not(:disabled) { transform: scale(0.985); }
 /* a words-only action: its underline drawn in from the left under the pointer */

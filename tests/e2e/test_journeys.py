@@ -83,8 +83,8 @@ def test_a_new_learner_from_sign_in_to_her_second_day(public_app, pages, width):
     goal = next(g["data"]["id"] for g in app.get("/__dump")["tables"]["learning_paths"]
                 if g["user_id"] == app.user_id(p.email))
     for path, marker in (("/review", "Review"), (f"/course?subject={goal}", "Learning map"),
-                         ("/skills", "Learning map"), ("/records", "Learning Record"), ("/settings", "Goals & Settings"),
-                         ("/courses", "Courses"), ("/path", "Daily pace"), ("/account", "Profile"),
+                         ("/skills", "Learning map"), ("/records", "Learning Record"), ("/settings", "Learning plan"),
+                         ("/courses", "Subjects"), ("/path", "Daily pace"), ("/account", "Profile"),
                          ("/practice", "Practice"), ("/week", "What you learned")):
         flows.open_app(p, app, path)
         assert marker.lower() in sound(p, path).lower(), path

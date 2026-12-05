@@ -60,8 +60,7 @@ def test_the_figures_match_the_records(mode, pages, request):
             (app.state / f).unlink(missing_ok=True)
     p, _, entries = with_history(app, pages)
     exp = seed_history.expected(entries, today())
-    figures = p.page.evaluate("""() => Object.fromEntries([...document.querySelectorAll('.figure')].map(f =>
-        [f.querySelector('.figure-label').innerText.trim(), f.querySelector('.figure-value').innerText.replace(/\\s+/g, ' ').trim()]))""")
+    figures = flows.figures(p.page)
     assert figures["Current streak"] == days(exp["current_streak"]), figures
     assert figures["Longest streak"] == days(exp["longest_streak"]), figures
     assert figures["Days completed"] == days(exp["days_completed"]), figures

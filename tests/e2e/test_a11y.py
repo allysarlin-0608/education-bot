@@ -92,12 +92,7 @@ def test_names_and_contrast_on_every_page(public_app, pages, scheme):
     for path, marker in PAGES:
         flows.open_app(p, app, path)
         assert flows.wait_text(p.page, marker, 15), path
-        p.page.wait_for_timeout(600)                     # entrance motion settles
-        try:                                             # (a slow machine: wait for every finite motion to end)
-            p.page.wait_for_function("""() => document.getAnimations().every(a =>
-                a.playState !== 'running' || a.effect.getComputedTiming().iterations === Infinity)""", timeout=5000)
-        except Exception:
-            pass
+        flows.settle(p.page)
         nameless = p.page.evaluate(NAMELESS)
         low = p.page.evaluate(CONTRAST, "")
         if nameless or low:
@@ -112,6 +107,7 @@ def test_sign_in_page_names_and_contrast(public_app, pages, scheme):
     p = pages(width=1440, scheme=scheme)
     flows.open_app(p, app)
     assert flows.wait_text(p.page, "Continue with Google")
+    flows.settle(p.page)                                       # the entrance lights the hall in turn
     assert p.page.evaluate(NAMELESS) == []
     assert p.page.evaluate(CONTRAST, "") == []
 
@@ -139,7 +135,7 @@ def test_keyboard_reaches_everything_with_a_visible_focus(public_app, pages):
         reached.append(info["name"])
         if not info["ring"] and not info["within"]:
             invisible.append(info["name"] + " :: " + info["html"])
-    for must in ("Home", "Record", "Goals", "Menu", "Start this lesson"):
+    for must in ("Today", "My Learning", "Research", "Your account", "Start this lesson"):
         assert any(must in r for r in reached), f"Tab never reaches {must!r}: {reached}"
     assert not invisible, f"focused without a visible ring: {sorted(set(invisible))}"
 

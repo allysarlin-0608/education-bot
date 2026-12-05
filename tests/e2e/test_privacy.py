@@ -39,7 +39,7 @@ def test_two_accounts_never_see_each_other(public_app, pages):
         t = b.page.evaluate("document.body.innerText")
         if SECRET in t or ea in t:
             seen.append(path)
-    flows.button(b, "Search", exact=False)
+    flows.open_search(b)
     box = b.page.get_by_placeholder("Lessons, goals, review cards, books, your notes…")
     box.fill("Zanzibar")
     box.press("Enter")

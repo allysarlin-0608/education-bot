@@ -39,6 +39,9 @@ Status: open · fixed (commit) · needs decision.
 | BUG-029 | P0 | Today / quiz | Issue A: the first 'Take the quiz' often failed with 'didn't manage' | fixed (5a998f7) — real-model check pending |
 | BUG-030 | P0 | Course map (Today, Progress → Subjects) | AttributeError: ui.open_course: new pages ran on an old copy of coach.ui after an update | fixed — see commit |
 | BUG-031 | P0 | Sign-in (Streamlit Cloud) | Continue with Google did nothing; the email sign-in's last step and Sign out couldn't leave Cloud's frame either | fixed (6494472) — confirmed on the test site 2026-12-03 (Google sign-in in a new tab) |
+| BUG-032 | P2 | Every page (reduced motion) | With "reduce motion" on, two of the new motion rules (marked important) still animated Home and every button | fixed — see commit |
+| BUG-033 | P3 | Reading Plan, lessons (reading pages) | The top bar's labels grew with the reading pages' larger text | fixed — see commit |
+| BUG-034 | P3 | Learning Record | The smaller figures ("32 days") broke onto two lines beside the large one | fixed — see commit |
 
 ## Details
 

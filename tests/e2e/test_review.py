@@ -76,8 +76,8 @@ def test_review_the_next_day(public_app, pages, clock, width):
     flows.idle(page)
     assert "/review" in page.url and flows.wait_text(page, f"0 done · {n} to go today", 10)
     page.wait_for_timeout(600)
-    on = page.evaluate("() => [...document.querySelectorAll('.st-key-topnav [data-cx-on]')].map(a => a.innerText.trim())")
-    assert len(on) == 1 and on[0].endswith("Practice"), f"the bar shows the section that is on: {on}"
+    on = page.evaluate("() => document.querySelector('#nav-area')?.dataset.area")
+    assert on == "learning", f"the bar shows the area that is on (My Learning): {on}"
     # a choice question: wrong on purpose, then right ones
     first = True
     for _ in range(n):
@@ -102,8 +102,7 @@ def test_review_the_next_day(public_app, pages, clock, width):
     assert sum(c["box"] == 0 for c in reviewed) >= 1 and sum(c["box"] == 1 for c in reviewed) >= 1
     # reviewing doesn't make the day count for the streak
     flows.go(p, app, "Record")
-    figures = page.evaluate("""() => Object.fromEntries([...document.querySelectorAll('.figure')].map(f =>
-        [f.querySelector('.figure-label').innerText.trim(), f.querySelector('.figure-value').innerText.replace(/\\s+/g, ' ').trim()]))""")
+    figures = flows.figures(page)
     assert figures["Current streak"] == "0 days", figures
     # the collection: search, pause, delete
     flows.button(p, f"Review collection · {n} cards", exact=False)
@@ -204,7 +203,7 @@ def test_lessons_from_before_review_come_back_and_the_bar_says_so(public_app, pa
     page = p.page
     page.wait_for_timeout(800)
     dot = page.evaluate("() => [...document.querySelectorAll('.st-key-topnav [data-due]')].map(a => a.innerText.trim())")
-    assert len(dot) == 1 and dot[0].endswith("Practice"), dot
+    assert len(dot) == 1 and dot[0].startswith("My Learning"), dot      # (Review cards is in My Learning)
     assert cards_of(app, email) == [], "nothing is written for old lessons before she acts"
     flows.open_app(p, app, "/review")
     assert "/review" in page.url
