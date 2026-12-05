@@ -207,35 +207,67 @@ def set_up_goal(p, goal="Read a company's financial statements", identity="Worki
     idle(p.page, 30)
 
 
-# the bar's short names, and the pages' full names in the Menu
-FULL = {"Record": "Learning Record", "Goals": "Goals & Settings", "Reading": "Reading Plan"}
+# the old bar names, and where each page is now (an area's panel, by its name there)
+FULL = {"Record": "Learning Record", "Goals": "Learning plan", "Reading": "Reading Plan", "Home": "Today",
+        "Goals & Settings": "Learning plan", "Courses": "Subjects", "Review": "Review cards"}
+AREAS = ("discover", "learning", "research")
 
 
 def go(p, app, name):
-    """Top navigation by its label (on a phone, the pages that aren't in the
-    bar are reached through the Menu, by their full names)."""
-    loc = p.page.locator('.st-key-topnav [data-testid="stPageLink-NavLink"]', has_text=name).first
+    """Top navigation by its label: Today in the bar, every other page in its
+    area's panel (Discover, My Learning, Research), Account in the avatar menu."""
+    label = FULL.get(name, name)
+    loc = p.page.locator('.st-key-topnav [data-testid="stPageLink-NavLink"]', has_text=label).first
     if loc.count() and loc.is_visible():
         tap(p, loc)
         idle(p.page)
     else:
-        menu(p, FULL.get(name, name))
-    if name == "Home":
+        menu(p, label)
+    if name in ("Home", "Today"):
         skip_warmup(p)
 
 
-def open_menu(p):
-    """The Menu at the top: every part of GNOSIS, grouped."""
-    tap(p, p.page.locator(".st-key-site_menu button").first)
+def open_menu(p, area="learning"):
+    """An area's panel at the top."""
+    tap(p, p.page.locator(f".st-key-nav_{area} button").first)
     idle(p.page)
-    assert wait_text(p.page, "Goals & Settings", 10), "the menu didn't open"
+    assert p.page.locator(f".st-key-nav_{area}_list").first.is_visible(), f"the {area} panel didn't open"
+
+
+def open_search(p):
+    """Search: in the bar, or first in Discover's panel on a narrow phone."""
+    bar = p.page.locator(".st-key-nav_search button").first
+    if bar.is_visible():
+        tap(p, bar)
+    else:
+        open_menu(p, "discover")
+        tap(p, p.page.locator(".st-key-nav_search_panel button").first)
+    idle(p.page)
+
+
+def close_menu(p):
+    p.page.keyboard.press("Escape")
+    idle(p.page)
 
 
 def menu(p, label):
-    """A page by its name in the Menu."""
-    open_menu(p)
-    tap(p, p.page.get_by_role("link", name=label, exact=True).last)
-    idle(p.page)
+    """A page by its name in whichever area holds it (Account: the avatar menu)."""
+    label = FULL.get(label, label)
+    if label == "Account":
+        tap(p, p.page.locator(".st-key-account_menu button").first)
+        idle(p.page)
+        tap(p, p.page.get_by_role("link", name="Account").last)
+        idle(p.page)
+        return
+    for area in AREAS:
+        open_menu(p, area)
+        link = p.page.locator(f".st-key-nav_{area}_list").get_by_role("link", name=label, exact=True)
+        if link.count():
+            tap(p, link.last)
+            idle(p.page)
+            return
+        close_menu(p)
+    raise AssertionError(f"no page called {label!r} in any area")
 
 
 # ---- lessons and quizzes ----------------------------------------------------

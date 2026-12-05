@@ -14,10 +14,31 @@ from html import escape
 import streamlit as st
 
 from coach import auth, directions, metrics, plans, reports, settings, storage, ui
+from coach import layout
 from coach.i18n import N_, tr
 
 st.html('<div id="settings-page" hidden></div>')        # (the same quiet sections as Goals & Settings)
-st.markdown(tr("## Account"))
+layout.page("data")
+_who = auth.identity() if auth.is_public() else None
+_log = st.session_state.coach_log
+_prefs = ui.prefs()
+from coach import catalog as _catalog, core as _core, research as _research
+_topics = list(dict.fromkeys(settings.chosen_subjects(ui.config()) + [e.get("topic") for e in _log.get("entries") or []
+                                                                          if _catalog.known(e.get("topic"))]))
+layout.masthead((_who or {}).get("name") or tr("Your profile"), kicker=tr("Profile"),
+                meta=" · ".join(x for x in [(_who or {}).get("email", ""),
+                                            ", ".join(_catalog.name(t) for t in settings.chosen_subjects(ui.config()))] if x))
+layout.figures([(_core.lessons_passed(_log), tr("Lessons passed")),
+                (_core.current_streak(_log, ui.today()), tr("days"), tr("Current streak")),
+                (len(_research.certificates(_log, _prefs, _topics, name=_catalog.name)), tr("Certificates")),
+                (len(_research.parse_projects(_prefs.get("projects"))), tr("Research projects")),
+                (len(_research.portfolio(_prefs)), tr("In portfolio"))], lead=True)
+with st.container(key="pf_links", horizontal=True):
+    for _label, _page, _k in ((N_("Learning Record"), "views/records.py", "rec"), (N_("Certificates"), "views/certificates.py", "cert"),
+                              (N_("Portfolio"), "views/portfolio.py", "port"), (N_("Research"), "views/research.py", "res")):
+        if st.button(tr(_label), key=f"pf_go_{_k}", type="tertiary", icon=":material/arrow_forward:"):
+            st.switch_page(_page)
+layout.mark(tr("Account"), aside=tr("profile, plan and data"))
 
 # ---------- Profile ----------
 with st.container(key="set_sec_profile"):

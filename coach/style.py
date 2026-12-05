@@ -2718,7 +2718,8 @@ html[data-dir="rtl"] [data-testid="stSidebarUserContent"] { direction: rtl; }
 
 def stylesheet() -> str:
     rest = "".join(part.replace("<style>", "").replace("</style>", "") for part in (LIQUID, PROGRESS, BOOKS, NAV, SETUP, LENS, WORLDS, ACCOUNT, TOUCH, EDITORIAL, SESSION, RTL))
-    return CSS.replace("</style>", rest + "</style>")
+    from coach import design      # the compositions and the bar's areas (docs/design/REDESIGN_2026-12.md)
+    return CSS.replace("</style>", rest + design.SYSTEM + design.MOTION + "</style>")
 
 
 def inject():

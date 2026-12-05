@@ -81,7 +81,7 @@ def test_courses_and_the_menu_lead_there(monkeypatch, tmp_path):
     at = loads(app(monkeypatch, tmp_path), "views/subjects.py")
     assert "Math, from zero to research" in html(at)
     assert any(b.key == "sc_math" for b in at.button)
-    assert ("Math Curriculum", "Math Curriculum") in dict(topnav.SECTIONS)["Learn"]
+    assert ("Math Curriculum", "Math Curriculum") in {k: items for k, _, items in topnav.SECTIONS}["discover"]
 
 
 # ---------------------------------------------------------------- math as a subject: its syllabus

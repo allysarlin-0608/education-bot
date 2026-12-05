@@ -22,21 +22,27 @@ def person(app, pages, width, height, scheme="light"):
 
 @pytest.mark.parametrize("width,height", SIZES)
 def test_the_whole_menu_is_reachable(public_app, pages, width, height):
-    covers("W-topnav-site_menu")
+    covers("W-topnav-nav", "W-topnav-nav_search_panel")
     p = person(public_app, pages, width, height)
-    flows.open_menu(p)
-    t = p.page.locator(".st-key-site_menu_list").inner_text()
-    for name in ("Courses", "Goals & Settings", "Learning Record", "Account"):
-        assert name in t, name
+    every = {"discover": ("Subjects", "Topics", "Math Curriculum"),
+             "learning": ("Today", "Learning plan", "Learning map", "Practice", "Review cards", "Learning Record"),
+             "research": ("Projects", "Assessments", "Certificates", "Portfolio")}
+    for area, names in every.items():
+        flows.open_menu(p, area)
+        panel = p.page.locator(f".st-key-nav_{area}_list")
+        t = panel.inner_text()
+        for name in names:
+            assert name in t, (area, name)
+        last = panel.get_by_role("link").last
+        last.scroll_into_view_if_needed()
+        box = last.bounding_box()
+        assert box and box["y"] >= 0 and box["y"] + box["height"] <= height, f"{area}: last link at {box}, screen {height}"
+        flows.close_menu(p)
     assert "Schedule" not in t and "Your week" not in t, "merged: each thing in one place"
-    assert "Learning Path" not in t and "Subjects & Courses" not in t
-    last = p.page.locator(".st-key-site_menu_list").get_by_role("link", name="Account").last
-    last.scroll_into_view_if_needed()
-    box = last.bounding_box()
-    assert box and box["y"] >= 0 and box["y"] + box["height"] <= height, f"Account at {box}, screen {height}"
-    last.click()
+    flows.open_menu(p, "research")
+    p.page.locator(".st-key-nav_research_list").get_by_role("link", name="Certificates").click()
     flows.idle(p.page)
-    assert "/account" in p.page.url
+    assert "/certificates" in p.page.url
 
 
 @pytest.mark.parametrize("width", [360, 390, 768])
@@ -69,8 +75,8 @@ def test_reading_plan_off_opens_its_switch(public_app, pages):
     """No reading plan yet: the Menu's Reading Plan item lands on the switch
     that turns it on (it once went to the top of Goals & Settings)."""
     p = person(public_app, pages, 390, 844)
-    flows.open_menu(p)
-    p.page.locator(".st-key-site_menu_list").get_by_role("link", name="Reading Plan · off, set it up").click()
+    flows.open_menu(p, "learning")
+    p.page.locator(".st-key-nav_learning_list").get_by_role("link", name="Reading Plan · off, set it up").click()
     flows.idle(p.page)
     assert "/settings" in p.page.url and "open=" not in p.page.url
     p.page.wait_for_timeout(1200)

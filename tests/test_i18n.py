@@ -100,7 +100,7 @@ def test_the_language_picker_in_goals_and_settings(monkeypatch, tmp_path):
     pick.set_value("zh-Hant").run()
     assert not at.exception and at.session_state["lang"] == "zh-Hant"
     assert at.session_state["coach_prefs"]["language"] == "zh-Hant"
-    assert any("目標與設定" in str(m.value) for m in at.markdown)
+    assert "學習計畫" in " ".join(str(h.proto.body) for h in at.get("html")), "the page's own title, in her language"
 
 
 def test_a_right_to_left_language_marks_the_page_not_the_frame():

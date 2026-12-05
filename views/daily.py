@@ -8,6 +8,7 @@ from coach import (attempts, auth, capstone, catalog, clock, core, curriculum, d
                    lessonprep, llm, mastery, mathcourse, paths, place, practice, progress_bar, quiz, quizgen, quizprep,
                    quota, report_ui, review, session, session_ui, settings, steps, tokens, ui, unitcheck, visuals, i18n)
 from coach import prefs as prefs_
+from coach import layout
 from coach.i18n import N_, tr, trn
 
 log = st.session_state.coach_log
@@ -543,11 +544,18 @@ with st.sidebar:
 # ============================================================
 topic = ui.topic_for(today)
 start_level = settings.start_level(config, topic)
-st.markdown("## " + i18n.day_long(today))
-# with more than one subject or goal: which one today is, what comes next, and where to change it
+# An editorial opening: the day, then today's subject as the page's one big
+# statement, its topic under it; the day's progress beside it (the course card).
+layout.page("editorial")
+head, side = st.columns([1.55, 1], gap="large", vertical_alignment="bottom")
 coming = settings.days_ahead(config, today, ui.TIMEZONE, log)
+_unit_now = curriculum.unit_progress(log, topic)["unit"] if curriculum.has_syllabus(topic) else ""
+with head:
+    st.html(layout.masthead_html(catalog.name(topic), kicker=i18n.day_long(today), size="xl",
+                                 lede=_unit_now or ""))
+# with more than one subject or goal: which one today is, what comes next, and where to change it
 if len(coming) >= 2:
-    with st.container(key="today_turns", horizontal=True, vertical_alignment="center"):
+    with head, st.container(key="today_turns", horizontal=True, vertical_alignment="center"):
         nxt = coming[1][1]
         then = (tr("then {n} more, in turn", n=len(coming) - 2) if len(coming) > 2 else tr("then they take turns"))
         st.html('<p class="today-turns">' + tr("Today: {today} · Tomorrow: {tomorrow} · {then}",
@@ -555,7 +563,7 @@ if len(coming) >= 2:
                                                then=then) + "</p>")
         if st.button(tr("Change the order"), type="tertiary", key="today_order"):
             st.switch_page("views/settings.py")
-with st.container(key="today_links", horizontal=True):
+with head, st.container(key="today_links", horizontal=True):
     if visuals.known(topic):         # into the day's subject, its world (a goal of hers has none)
         with st.container(key=f"enter_{topic}", horizontal=True):
             if st.button(tr('Enter {p0}', p0=catalog.name(topic)), type="tertiary", key="today_world"):
@@ -786,7 +794,7 @@ def open_lesson(k, anchor="current-lesson", restore=False):
     st.rerun()
 
 
-with st.container(key="course_card"):
+with side, st.container(key="course_card"):
     # title and one percentage; the five segments below are the bar itself
     progress_bar.render(f"card_{topic}", catalog.name(topic), done_count, len(plan),
                         bar=False, label=N_("Your goal") if goal else N_("Subject"), topic=unit["unit"])

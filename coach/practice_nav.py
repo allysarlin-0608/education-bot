@@ -4,6 +4,7 @@ of cards (views/review.py). One page in the bar; each tab is its own
 Streamlit page underneath, switched here."""
 import streamlit as st
 
+from coach import layout
 from coach.i18n import N_, tr
 
 TABS = (N_("Practice"), N_("Review cards"), N_("Collection"))
@@ -12,7 +13,8 @@ PAGES = {"Practice": "views/practice.py", "Review cards": "views/review.py", "Co
 
 def tabs(here: str) -> str:
     """Draw the tabs with `here` on; switch page when she picks another."""
-    st.markdown(tr("## Practice"))
+    layout.page("workspace")
+    layout.masthead(tr("Practice"), kicker=tr("My Learning"))
     key = f"pn_tabs_{here}"
     picked = st.segmented_control(tr("Show"), TABS, default=here, key=key, required=True,
                                   label_visibility="collapsed", format_func=tr) or here

@@ -32,13 +32,13 @@ Status: open · fixed (commit) · needs decision.
 | BUG-022 | P1 | Reading, two tabs or two devices | A tab loaded earlier could erase a reading day checked in another tab | fixed (d2a4a7e) |
 | BUG-023 | P2 | Settings, two tabs or two devices | A change in one tab put back settings changed in another | fixed (5c29321) |
 | BUG-024 | P0 | Sign-in (Streamlit Cloud, Safari) | Continue with Google stayed on 'Opening Google…' and never opened Google | superseded by BUG-031 (the target="_top" link is refused in every browser now) |
-| BUG-025 | P0 | Sign-in (Supabase settings) | Google sign-in ended on Supabase's 500 'unexpected_failure' | waiting for you: fix the Site URL in Supabase, then sign in |
+| BUG-025 | P0 | Sign-in (Supabase settings) | Google sign-in ended on Supabase's 500 'unexpected_failure' | fixed (Supabase settings) — Google sign-in confirmed on the test site 2026-12-03 |
 | BUG-026 | P2 | Search | Issue E: the first Enter sometimes didn't search (and could leave the box empty) | fixed (0e2e795) |
 | BUG-027 | P2 | Today (chat box) | Issue F: the floating chat box covered Retry (and other new controls) | fixed (aa01909) |
 | BUG-028 | P1 | Settings (subject showcase) | Issue C: the showcase said 'Not chosen' for a subject Starting level listed as chosen | fixed (18e3af0) |
 | BUG-029 | P0 | Today / quiz | Issue A: the first 'Take the quiz' often failed with 'didn't manage' | fixed (5a998f7) — real-model check pending |
 | BUG-030 | P0 | Course map (Today, Progress → Subjects) | AttributeError: ui.open_course: new pages ran on an old copy of coach.ui after an update | fixed — see commit |
-| BUG-031 | P0 | Sign-in (Streamlit Cloud) | Continue with Google did nothing; the email sign-in's last step and Sign out couldn't leave Cloud's frame either | fixed in code — live check waits for the test Supabase project to be restored |
+| BUG-031 | P0 | Sign-in (Streamlit Cloud) | Continue with Google did nothing; the email sign-in's last step and Sign out couldn't leave Cloud's frame either | fixed (6494472) — confirmed on the test site 2026-12-03 (Google sign-in in a new tab) |
 
 ## Details
 
@@ -371,7 +371,7 @@ Status: open · fixed (commit) · needs decision.
 
 ### BUG-031 (P0) — Continue with Google did nothing on the test site (Streamlit Cloud's frame)
 - **Page / flow:** Sign-in → Continue with Google; the step after an email sign-in; Sign out (test site on streamlit.app)
-- **Status:** fixed in code; the live check waits until the test Supabase project is reachable again (below)
+- **Status:** fixed (6494472); after the test Supabase project was restored, Google sign-in was confirmed on the test site (2026-12-03)
 - **Steps to reproduce:** the test site in any browser → Continue with Google
 - **Expected:** Google's sign-in page opens
 - **Actual:** the button says it is opening Google, then only "If Google didn't open, open it in a new tab" appears. The browser console: "Unsafe attempt to initiate navigation for frame … from frame …/~/+/"

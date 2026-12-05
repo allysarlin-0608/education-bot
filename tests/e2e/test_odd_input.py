@@ -35,7 +35,7 @@ def test_odd_input_everywhere(public_app, pages, width):
     sideways = page.evaluate("document.documentElement.scrollWidth - window.innerWidth")
     main = page.evaluate("(() => { const m = document.querySelector('[data-testid=stMain]'); return m.scrollWidth - m.clientWidth; })()")
     assert sideways <= 1 and main <= 1, f"a long word pushed the page sideways ({sideways}, {main})"
-    flows.button(p, "Search", exact=False)
+    flows.open_search(p)
     q = page.get_by_placeholder("Lessons, goals, review cards, books, your notes…")
     for query in ("🌍", "<script>alert(1)</script>", "轉", LONG[:500]):
         q.fill(query)

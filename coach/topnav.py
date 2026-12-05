@@ -1,12 +1,11 @@
-"""The top of every page: one connected control for the pages of every
-day (Home, Practice, Reading when she has a reading plan, Record, Plan) with a
-single active surface that travels between them; then Menu, every part of
-GNOSIS grouped (menu()), and Search at its end.
+"""The top of every page: Today, then GNOSIS's three areas (Discover, My
+Learning, Research), each a short panel of its pages with one line of
+metadata, then Search and her account.
 
 Which page is on comes from one place: Streamlit's own navigation (the
 page's address). The links are st.page_link, so moving between pages is
-Streamlit's routing, unchanged. The script (motion.py) only draws the
-travelling surface and hands off to the page."""
+Streamlit's routing, unchanged. The area the page belongs to is marked
+(#nav-area, style.py), so she always sees where she is."""
 import html
 import os
 from datetime import date
@@ -18,82 +17,114 @@ from coach import i18n
 from coach.i18n import N_, tr, trn
 
 
-# the bar's short names for the pages of every day (their full names are in the menu)
-SHORT = {"Reading Plan": N_("Reading"), "Learning Record": N_("Record"), "Goals & Settings": N_("Goals")}
-ICONS = {"Practice": ":material/replay:", "Reading Plan": ":material/menu_book:", "Learning Record": ":material/insights:",
-         "Goals & Settings": ":material/tune:"}
-
-# The site's sections, in order: (group, [(label, page title, or None: not built yet)]).
+# The site's areas, in order: (key, name, [(label, page title, or None: not built yet)]).
 # Pages are found by their title among the ones gnosis.py registered; a part
-# GNOSIS doesn't have yet is listed as such, never as a link to an empty page.
-# Each name says one thing, and each thing is in one place: Courses (what she
-# is learning, and what comes next in each), Goals & Settings (what she learns
-# and which day it comes on), Learning Record (her history, and her week).
+# GNOSIS doesn't have is listed as such only with SHOW_COMING, never as a link
+# to an empty page. Each thing is in one place; a page may be reached from two
+# areas only where it serves both (Courses: every subject, and hers).
 SECTIONS = (
-    (N_("Learn"), ((N_("Home"), "Home"), (N_("Courses"), "Courses"), (N_("Math Curriculum"), "Math Curriculum"),
-               (N_("Reading Plan"), "Reading Plan"), (N_("Learning map"), "Course"), (N_("Knowledge Exploration"), None))),
-    (N_("Practice"), ((N_("Practice"), "Practice"), (N_("Review cards"), "Review"), (N_("Examinations"), None))),
-    (N_("Progress"), ((N_("Learning Record"), "Learning Record"), (N_("Certificates"), None))),
-    (N_("Research"), ((N_("Research"), None), (N_("Research Portfolio"), None))),
-    (N_("You"), ((N_("Goals & Settings"), "Goals & Settings"), (N_("Account"), "Account"))),
+    ("discover", N_("Discover"), ((N_("Subjects"), "Courses"), (N_("Topics"), "Topics"),
+                                  (N_("Math Curriculum"), "Math Curriculum"))),
+    ("learning", N_("My Learning"), ((N_("Today"), "Home"), (N_("Learning plan"), "Goals & Settings"),
+                                     (N_("Learning map"), "Course"), (N_("Practice"), "Practice"),
+                                     (N_("Review cards"), "Review"), (N_("Reading Plan"), "Reading Plan"),
+                                     (N_("Learning Record"), "Learning Record"))),
+    ("research", N_("Research"), ((N_("Projects"), "Research"), (N_("Assessments"), "Assessments"),
+                                  (N_("Certificates"), "Certificates"), (N_("Portfolio"), "Portfolio"))),
 )
+# which area each page belongs to (the page she is on marks its area in the bar)
+AREA_OF = {t: key for key, _, items in SECTIONS for _, t in items if t}
+AREA_OF.update({"Home": "", "Subject": "discover", "Unit check": "learning", "Where to start": "learning",
+                "Capstone": "research", "Account": "", "New goal": "learning", "Your week": "learning",
+                "Schedule": "learning", "Knowledge Map": "learning", "Learning dashboard": ""})
 NOT_YET = N_("not available yet")
-# The parts not built yet are named in the Menu only with GNOSIS_SHOW_COMING=1 (a
-# preview of the structure); for everyone else the Menu holds only what works.
+# The parts not built yet are named only with GNOSIS_SHOW_COMING=1 (a preview
+# of the structure); for everyone else the panels hold only what works.
 SHOW_COMING = os.environ.get("GNOSIS_SHOW_COMING") == "1"
 
 
+def _meta(title: str, log: dict) -> str:
+    """The one line under a page's name: what is waiting there now."""
+    try:
+        if title == "Home":
+            from coach import catalog, core, curriculum
+            today = ui.today()
+            topic = ui.topic_for(today)
+            plan = curriculum.day_plan(log, topic, core.find_entry(log, today, topic), ui.units_today())
+            done = sum(1 for s in plan if s.get("completed"))
+            return f"{catalog.name(topic)} · {done}/{len(plan)}" if plan else catalog.name(topic)
+        if title == "Review":
+            n = len(ui.review_due(log))
+            return trn("{n} card due", "{n} cards due", n) if n else tr("Nothing due")
+        if title == "Learning Record":
+            from coach import core
+            return trn("{n} lesson passed", "{n} lessons passed", core.lessons_passed(log))
+        if title == "Courses":
+            return trn("{n} subject", "{n} subjects", len(settings.SUBJECTS))
+    except Exception:          # (a line of metadata never stops the bar)
+        return ""
+    return ""
+
+
 def render(pages: list, log: dict, everything: list = (), here: str = None) -> None:
+    every = list(pages) + list(everything)
+    by_path = {p.url_path: p for p in every}
+    home = next((p for p in every if p.title == "Home"), None)
+    area = AREA_OF.get(by_path[here].title, "") if here in by_path else ""
+    st.html(f'<div id="nav-area" hidden data-area="{area}"></div>')
     with st.container(key="topnav", horizontal=True, vertical_alignment="center", gap=None):
         with st.container(key="topnav_items", horizontal=True, vertical_alignment="center", gap=None):
-            for p in pages:                        # (a subject's world isn't in the bar)
-                # its name on a wide page; where the bar is narrow, Practice, Reading and
-                # Goals become icons (style.py), like Search beside them
-                st.page_link(p, label=tr(SHORT.get(p.title, p.title)), icon=ICONS.get(p.title))
-        menu(list(pages) + list(everything), here)
-        # cards waiting: a quiet dot on Practice (place.py puts it on the link)
+            if home is not None:
+                st.page_link(home, label=tr("Today"))
+        menu(every, here, log)
+        # cards waiting: a quiet dot on My Learning (place.py puts it there)
         waiting = len(ui.review_due(log))
         st.html(f'<div id="review-due" hidden data-n="{waiting}"></div>')
         if st.button(tr("Search"), icon=":material/search:", key="nav_search"):
             _search(log)
         if auth.is_public():
-            auth.account_menu()          # at the right end: who is signed in, Settings, Sign out
+            auth.account_menu()          # at the right end: who is signed in, Account, Sign out
 
 
 def _sections():
-    """SECTIONS as shown: Account is "Account & Subscription" once plans are
-    shown (coach/plans.SHOWN);
-    the parts not built yet only with SHOW_COMING (a group left empty goes)."""
-    from coach import plans
-    out = SECTIONS if not plans.SHOWN else \
-        SECTIONS[:-1] + (("You", ((N_("Goals & Settings"), "Goals & Settings"), (N_("Account & Subscription"), "Account"))),)
+    """SECTIONS as shown: the parts not built yet only with SHOW_COMING (an
+    area left empty goes)."""
     if SHOW_COMING:
-        return out
-    kept = tuple((g, tuple((label, t) for label, t in items if t)) for g, items in out)
-    return tuple((g, items) for g, items in kept if items)
+        return SECTIONS
+    kept = tuple((k, g, tuple((label, t) for label, t in items if t)) for k, g, items in SECTIONS)
+    return tuple((k, g, items) for k, g, items in kept if items)
 
 
-def menu(pages: list, here: str = None) -> None:
-    """Every part of GNOSIS, grouped (SECTIONS): a link to each page there
-    is (the page she is on, `here` (its url_path), marked, not linked), and
-    the parts not built yet named as such. Reading Plan, while she has none,
-    points to where it is turned on."""
+def menu(pages: list, here: str = None, log: dict = None) -> None:
+    """The three areas, each a panel: a link to each of its pages (the page
+    she is on marked, not linked) with one line of metadata, and the parts
+    not built yet named as such. Reading Plan, while she has none, points to
+    where it is turned on."""
     by_title = {p.title: p for p in pages}
-    with st.popover(tr("Menu"), icon=":material/menu:", key="site_menu", on_change="rerun"):
-        with st.container(key="site_menu_list", gap=None):
-            for group, items in _sections():
+    log = log if log is not None else {}
+    for key, group, items in _sections():
+        with st.popover(tr(group), key=f"nav_{key}", on_change="rerun"):
+            with st.container(key=f"nav_{key}_list", gap=None):
                 st.html(f'<p class="mn-group">{_e(tr(group))}</p>')
+                if key == "discover" and st.button(tr("Search"), icon=":material/search:", key="nav_search_panel",
+                                                   type="tertiary"):
+                    _search(log)          # (on a narrow phone the bar's own Search gives way to this one)
                 for label, title in items:
                     page = by_title.get(title) if title else None
+                    meta = _meta(title, log) if page is not None else ""
                     if page is not None and page.url_path == here:
-                        st.html(tr('<p class="mn-here" aria-current="page">{p0}<small>you are here</small></p>', p0=_e(tr(label))))
+                        st.html(tr('<p class="mn-here" aria-current="page">{p0}<small>you are here</small></p>',
+                                   p0=_e(tr(label))))
                     elif page is not None:
-                        st.page_link(page, label=tr(label))
+                        with st.container(key=f"mn_{key}_{title.replace(' ', '_').replace('&', 'and').lower()}", gap=None):
+                            st.page_link(page, label=tr(label))
+                            if meta:
+                                st.html(f'<p class="mn-meta">{_e(meta)}</p>')
                     elif title == "Reading Plan" and "Goals & Settings" in by_title:
-                        # straight to its switch (Goals & Settings → Reading), not the top of that page
+                        # straight to its switch (Learning plan → Reading), not the top of that page
                         st.page_link(by_title["Goals & Settings"], label=tr("Reading Plan · off, set it up"),
                                      query_params={"open": "reading"})
-                    else:
+                    elif title is None or SHOW_COMING:
                         st.html(f'<p class="mn-soon">{_e(tr(label))}<small>{tr(NOT_YET)}</small></p>')
 
 

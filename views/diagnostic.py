@@ -9,12 +9,14 @@ from html import escape
 import streamlit as st
 
 from coach import attempts, catalog, diagnostic, exercise, i18n, itembank, llm, quiz, session_ui, ui
+from coach import layout
 from coach.i18n import tr, trn
 
 log = st.session_state.coach_log
 today = ui.today()
 topic = st.query_params.get("subject") or st.session_state.get("course_topic")
 st.html('<div id="diagnostic-page" hidden></div>')
+layout.page("flow")
 st.html('<p class="cm-eyebrow">' + tr("Where to start") + "</p>")
 
 if not topic or not catalog.known(topic) or not diagnostic.offered(topic):

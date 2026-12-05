@@ -187,11 +187,14 @@ def test_a_paused_goal_can_be_removed_and_its_lessons_stay(monkeypatch, tmp_path
 def test_the_menu_holds_only_what_works_unless_a_preview_is_asked_for(monkeypatch):
     # covers: S-gnosis_show_coming
     from coach import topnav
-    shown = [label for _, items in topnav._sections() for label, t in items]
-    assert all(t for _, items in topnav._sections() for _, t in items), "no entry without a page"
-    assert "Research" not in shown and "Certificates" not in shown and "Knowledge Exploration" not in shown
+    shown = [label for _, _, items in topnav._sections() for label, t in items]
+    assert all(t for _, _, items in topnav._sections() for _, t in items), "no entry without a page"
+    assert [k for k, _, _ in topnav._sections()] == ["discover", "learning", "research"], "the three areas, in order"
+    assert {"Projects", "Assessments", "Certificates", "Portfolio"} <= set(shown), "Research is built"
+    monkeypatch.setattr(topnav, "SECTIONS", topnav.SECTIONS + (("later", "Later", (("Something", None),)),))
+    assert "Something" not in [label for _, _, items in topnav._sections() for label, _ in items]
     monkeypatch.setattr(topnav, "SHOW_COMING", True)
-    assert "Research Portfolio" in [label for _, items in topnav._sections() for label, _ in items]
+    assert "Something" in [label for _, _, items in topnav._sections() for label, _ in items]
 
 
 def test_an_empty_record_says_how_to_start(monkeypatch, tmp_path):

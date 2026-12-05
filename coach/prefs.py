@@ -18,7 +18,7 @@ def blank() -> dict:
             "light_day": "", "seen": [], "seen_init": False, "week_seen": "", "reminded_on": "", "reminder_hit": "",
             "practice": None, "practice_made": "", "plan_choice": "", "identity": "", "language": "",
             "warmup": None, "mixed": None, "brief_day": "", "brief_days": [], "reflected": "",
-            "diag": {}, "capstones": {}}
+            "diag": {}, "capstones": {}, "projects": []}
 
 
 def normalize(row) -> dict:
@@ -49,6 +49,8 @@ def normalize(row) -> dict:
     from coach import diagnostic, capstone
     p["diag"] = diagnostic.parse_all(row.get("diag"))
     p["capstones"] = capstone.parse_all(row.get("capstones"))
+    from coach import research          # her research projects (views/research.py)
+    p["projects"] = research.parse_projects(row.get("projects"))
     if isinstance(row.get("brief_days"), list):
         p["brief_days"] = sorted({d for d in row["brief_days"] if isinstance(d, str) and len(d) == 10})[-BRIEF_KEPT:]
     # the language she chose to read in (coach/i18n.py; "" = her browser's)

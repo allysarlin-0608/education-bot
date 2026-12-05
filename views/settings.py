@@ -13,13 +13,16 @@ import streamlit as st
 from coach import catalog, choices, curriculum, paths, review, settings, stage, storage, ui, visuals
 from coach import prefs as prefs_
 from coach import i18n
+from coach import layout
 from coach.i18n import tr
 
 config = ui.config()
 
 st.html('<div id="settings-page" hidden></div>')
-st.markdown(tr("## Goals & Settings"))
-st.caption(tr("What you learn, how much each day, and in what order. Your profile and your data are in Account."))
+layout.page("workspace")
+layout.masthead(tr("Learning plan"), kicker=tr("My Learning"),
+                lede=tr("What you learn, how much each day, and in what order."),
+                meta=tr("Your profile and your data are in Account."))
 
 if settings.is_legacy(config):
     st.caption(tr("Settings need their table in the database first. Run supabase/user_settings.sql in "

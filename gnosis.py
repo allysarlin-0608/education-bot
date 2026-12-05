@@ -3,7 +3,7 @@ import streamlit as st
 import coach
 
 coach.freshen()     # an update that landed while nobody was here: load the new code whole, not half of it
-from coach import auth, i18n, motion, place, settings, sidebar, style, topnav, ui  # noqa: E402
+from coach import auth, i18n, motion, place, settings, style, topnav, ui  # noqa: E402
 
 st.set_page_config(
     page_title="GNOSIS",
@@ -75,8 +75,16 @@ start_page = st.Page("views/diagnostic.py", title="Where to start", url_path="st
 capstone_page = st.Page("views/capstone.py", title="Capstone", url_path="capstone")
 # is it making people learn? (admins: Account → Insights)
 learning_page = st.Page("views/learning.py", title="Learning dashboard", url_path="learning")
+# Discover → Topics: every subject's topics in one index
+topics_page = st.Page("views/topics.py", title="Topics", url_path="topics")
+# Research: her own projects, every assessment she has taken, what she has earned, and her work
+research_page = st.Page("views/research.py", title="Research", url_path="research")
+assessments_page = st.Page("views/assessments.py", title="Assessments", url_path="assessments")
+certificates_page = st.Page("views/certificates.py", title="Certificates", url_path="certificates")
+portfolio_page = st.Page("views/portfolio.py", title="Portfolio", url_path="portfolio")
 others = [subjects_page, path_page, account_page, world, course_map, new_goal, week_page, skills_page, review_page,
-          unit_page, math_page, start_page, capstone_page, learning_page]
+          unit_page, math_page, start_page, capstone_page, learning_page, topics_page, research_page,
+          assessments_page, certificates_page, portfolio_page]
 # Streamlit does the routing; the pages are shown by the connected control
 # at the top of every page (coach/topnav.py), not as a list in the sidebar
 page = st.navigation(pages + others, position="hidden")
@@ -89,7 +97,8 @@ if target is not None and target.url_path != page.url_path:
     st.switch_page(target, query_params=st.query_params.to_dict())
 if st.session_state.get("lq_page") != page.url_path:
     st.session_state.account_menu = False      # a menu choice that changed the page closes the menu
-    st.session_state.site_menu = False
+    for _area in ("discover", "learning", "research"):
+        st.session_state[f"nav_{_area}"] = False
     st.session_state.pop("data_export", None)  # a data download gathered earlier is out of date once she moves on (ISS-026)
 # today's day as stored now (another tab or device may have moved on), read
 # before the bar and the sidebar so they and the page show the same day
@@ -97,12 +106,26 @@ fresh = st.session_state.pop("coach_log_fresh", False)
 if page.url_path == "records" and st.session_state.get("lq_page") != page.url_path and not fresh:
     ui.refresh_log(st.session_state.coach_log)   # arriving at Progress: her whole record as stored now (ISS-030)
 ui.refresh_entry(st.session_state.coach_log, ui.today(), ui.topic_for(ui.today()))
+# how she arrived (coach/design.py MOTION): her first page of the visit, a move
+# to another area of GNOSIS (another room), a step within the same area, or
+# the same page redrawn; and which way along the bar it went
+_titles = {p.url_path: p.title for p in pages + others}
+_before = st.session_state.get("lq_page")
+_area = lambda path: topnav.AREA_OF.get(_titles.get(path, ""), "")          # noqa: E731
+_order = {"": 0, "discover": 1, "learning": 2, "research": 3}
+if _before is None:
+    _move, _way = "first", "none"
+elif _before == page.url_path:
+    _move, _way = "stay", "none"
+else:
+    _move = "room" if _area(_before) != _area(page.url_path) else "step"
+    _way = "fwd" if _order.get(_area(page.url_path), 0) >= _order.get(_area(_before), 0) else "back"
+st.html(f'<div id="pg-move" hidden data-move="{_move}" data-way="{_way}"></div>')
 topnav.render(pages, st.session_state.coach_log, others, page.url_path)
 st.html(place.keep_clear(), unsafe_allow_javascript=True)     # new controls never hide under the chat box
 # Progress bars flow in on arriving at a page, not on every rerun.
 st.session_state.lq_entering = st.session_state.get("lq_page") != page.url_path
 st.session_state.lq_page = page.url_path
-sidebar.render(st.session_state.coach_log)     # today's date, subject and progress, on every page
 try:
     page.run()
 except Exception:                  # (Streamlit's own stop and rerun aren't Exceptions: they pass)

@@ -17,6 +17,7 @@ import streamlit as st
 from coach import (catalog, core, curriculum, habit, history, lesson_view, mastery, progress_bar, review, rolling, settings,
                    streaks, ui, visuals, weekview)
 from coach import i18n
+from coach import layout
 from coach.i18n import N_, tr, trn
 
 log = st.session_state.coach_log          # (re-read on arriving here, before the bar: gnosis.py)
@@ -25,7 +26,9 @@ config = ui.config()
 subjects = settings.shown_subjects(config)       # only the subjects she has chosen
 
 st.html('<div id="progress-page" hidden></div>')      # lets the page use the width (style.py)
-st.markdown(tr("## Learning Record"))
+layout.page("data")
+layout.masthead(tr("Learning Record"), kicker=tr("My Learning"),
+                meta=trn("{n} lesson passed", "{n} lessons passed", core.lessons_passed(log)))
 
 # two tabs: her whole history, or her week in review (Home's "Last week in
 # review" and an old /week link open the second)
@@ -139,10 +142,26 @@ figures = {
     N_("Lessons passed"): f"{lessons_passed:,}",
 }
 before = progress_bar.seen("progress_figures", **{k.replace(" ", "_"): v for k, v in figures.items()})
-st.html('<div class="figures">' + "".join(          # numbers roll when they change
-    f'<div class="figure"><div class="figure-label">{tr(label)}</div>'
-    f'<div class="figure-value">{rolling.html(value, before.get(label.replace(" ", "_")))}</div></div>'
-    for label, value in figures.items()) + "</div>")
+# numbers first: lessons passed, the largest; the rest beside it (numbers roll when they change)
+order = [N_("Lessons passed"), N_("Current streak"), N_("Longest streak"), N_("Days studied"), N_("Days completed"),
+         N_("Ideas mastered")]
+st.html('<div class="fgs">' + "".join(
+    f'<div class="fg{" fg-lead" if k == 0 else ""}"><span class="fg-v">{rolling.html(figures[label], before.get(label.replace(" ", "_")))}</span>'
+    f'<span class="fg-l">{tr(label)}</span></div>'
+    for k, label in enumerate(order)) + "</div>")
+
+# the last half year, a day to a square: how much she did each day
+from datetime import timedelta as _td
+_passed = {}
+for _e in log["entries"]:
+    _n = sum(1 for _s in _e.get("lessons") or [] if _s.get("completed"))
+    _passed[_e["date"]] = _passed.get(_e["date"], 0) + _n + (1 if _e.get("lessons") else 0)
+_start = today - _td(days=today.weekday() + 7 * 25)
+_cells = [((_start + _td(days=i)).isoformat(), min(3, _passed.get((_start + _td(days=i)).isoformat(), 0)))
+          for i in range((today - _start).days + 1)]
+st.html(layout.mark_html(tr("The last six months"), aside=trn("{n} day studied", "{n} days studied",
+                                                             sum(1 for _, v in _cells if v))))
+st.html(layout.heat_html(_cells, tr("Days studied in the last six months")))
 
 # what she knows (coach/mastery.py): ideas mastered and solid, not only lessons finished
 known = mastery.overview(log, today)["total"]

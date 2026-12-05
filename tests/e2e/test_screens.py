@@ -140,14 +140,17 @@ def test_every_screen(public_app, pages, width, scheme):
     shot(p, f"09_progress_{tag}", problems)
     flows.open_app(p, app, "/settings")
     shot(p, f"10_settings_{tag}", problems)
-    for path, name in (("/courses", "14_courses"), ("/account", "16_account")):
+    for path, name in (("/courses", "14_courses"), ("/account", "16_account"), ("/topics", "18_topics"),
+                       ("/research", "19_research"), ("/assessments", "19b_assessments"),
+                       ("/certificates", "19c_certificates"), ("/portfolio", "19d_portfolio")):
         flows.open_app(p, app, path)
         shot(p, f"{name}_{tag}", problems)
-    flows.open_menu(p)
+    flows.open_menu(p, "learning")
     shot(p, f"17_menu_{tag}", problems)
+    flows.close_menu(p)
     flows.open_app(p, app, "/reading")
     shot(p, f"11_reading_{tag}", problems)
-    flows.button(p, "Search", exact=False)
+    flows.open_search(p)
     box = p.page.get_by_placeholder("Lessons, goals, review cards, books, your notes…")
     box.fill("philosophy")
     box.press("Enter")
@@ -428,7 +431,7 @@ def test_math_curriculum_screens(public_app, pages, width, scheme):
     p = pages(width=width, height=SIZES[width], scheme=scheme)
     flows.sign_in(p, app, email=f"mc{next(_n)}-{int(time.time() * 1000)}@example.com")
     flows.onboard(p, subjects=("Philosophy",))
-    flows.tap(p, p.page.locator(".st-key-site_menu button").first)
+    flows.open_menu(p, "discover")
     flows.tap(p, p.page.get_by_role("link", name="Math Curriculum"))
     assert flows.wait_text(p.page, "數學：從零到研究前沿", 20)
     flows.idle(p.page)

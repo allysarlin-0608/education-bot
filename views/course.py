@@ -13,6 +13,7 @@ import streamlit as st
 
 from coach import (capstone, catalog, core, diagnostic, i18n, course, curriculum, habit, lesson_view, mastery, practice,
                    progression, quiz, review, settings, ui, unitcheck, visuals)
+from coach import layout
 from coach.i18n import N_, tr, trn
 
 log = st.session_state.coach_log
@@ -105,8 +106,10 @@ def open_lesson(n):
 # WHERE SHE IS: the subject, how far, and the next step
 # ============================================================
 share = m["done"] / m["written"] if m["written"] else 0
-st.html(tr('<p class="cm-eyebrow cm-top">Learning map</p>'))
-st.markdown(f"## {escape(course.subject_name(topic))}")
+layout.page("flow")
+st.html(layout.masthead_html(course.subject_name(topic), kicker=tr("Learning map"), size="l"))
+layout.figures([(m["done"], tr("Lessons passed")), (len(m["units"]), tr("Topics")),
+                (sum(1 for u in m["units"] if u["state"] == "done"), tr("Topics finished"))])
 goal = catalog.path(topic)
 if goal:                    # her goal: what the path is for
     st.html(f'<p class="cm-outcome">{escape(goal["outcome"])}</p>')
@@ -229,6 +232,20 @@ def unit_check(u, named=False):
 
 
 units, cur = m["units"], m["current"]
+# the path as stages: what is behind her, where she is, what each next stage builds on
+if cur is not None and units:
+    lo, hi = max(0, cur - 2), min(len(units), cur + 4)
+    stages = [{"n": k + 1, "title": u["name"],
+               "meta": (tr("finished") if u["state"] == "done" else
+                        tr("you are here · {done} of {n} passed", done=u["done_count"], n=len(u["lessons"])) if k == cur else
+                        tr("builds on “{p0}”", p0=units[k - 1]["name"]) if k > 0 else ""),
+               "state": "done" if u["state"] == "done" else "here" if k == cur else "next" if k == cur + 1 else "later"}
+              for k, u in enumerate(units) if lo <= k < hi]
+    if hi < len(units):
+        stages.append({"n": "…", "title": trn("{n} more topic to the end", "{n} more topics to the end", len(units) - hi),
+                       "meta": tr("Lessons {first}–{last}", first=units[hi]["first"], last=units[-1]["last"]), "state": "later"})
+    st.html(layout.mark_html(tr("The path"), aside=tr("topic {k} of {n}", k=cur + 1, n=len(units))))
+    st.html(layout.flow_html(stages))
 with st.container(key="cm_path"):
     if cur is None:
         st.caption(tr("There's nothing on this learning map yet: its lessons appear here once they're set."))

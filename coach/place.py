@@ -177,13 +177,12 @@ _KEEP_CLEAR = """<div id="keep-clear-hook" hidden></div><script>
       const b = doc.querySelector(sel);
       if (b && b.getAttribute("aria-label") !== name) b.setAttribute("aria-label", name);
     }
-    // cards due: a dot on Practice in the bar (the number is for screen readers)
+    // cards due: a dot on My Learning in the bar (the number is for screen readers)
     const due = doc.getElementById("review-due");
-    const link = [...doc.querySelectorAll('.st-key-topnav [data-testid="stPageLink-NavLink"]')]
-      .find((a) => ["/practice", "/practice/"].includes(new URL(a.getAttribute("href") || "/", w.location.href).pathname));
+    const link = doc.querySelector(".st-key-nav_learning button");
     if (link) {
       const n = due ? +due.dataset.n : 0;
-      if (n > 0 && link.dataset.due !== String(n)) { link.dataset.due = String(n); link.setAttribute("aria-label", `Practice, ${n} cards due`); }
+      if (n > 0 && link.dataset.due !== String(n)) { link.dataset.due = String(n); link.setAttribute("aria-label", `My Learning, ${n} cards due`); }
       if (!n && link.dataset.due) { delete link.dataset.due; link.removeAttribute("aria-label"); }
     }
     const dock = doc.querySelector(".st-key-chat_dock");

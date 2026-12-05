@@ -184,7 +184,7 @@ def test_a_lesson_not_passed_continues_the_next_day_on_the_same_record(public_ap
     text = page.evaluate("document.body.innerText")
     assert f"from {D:%b} {D.day}" in text and f"passed on {nxt:%b} {nxt.day}" in text
     # search: the lesson is found once, on the day it was written
-    flows.button(p, "Search", exact=False)
+    flows.open_search(p)
     box = page.get_by_placeholder("Lessons, goals, review cards, books, your notes…")
     box.fill("rotation")
     box.press("Enter")

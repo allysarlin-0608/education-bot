@@ -45,7 +45,7 @@ def test_top_bar_goes_everywhere_and_back_forward_work(public_app, pages):
     covers("W-topnav-p")
     app = public_app
     p, _, _ = person(app, pages)
-    for name, path in (("Record", "/records"), ("Goals", "/settings"), ("Home", "/")):
+    for name, path in (("Record", "/records"), ("Goals", "/settings"), ("Home", "/")):     # (each in its area)
         flows.go(p, app, name)
         assert (urlparse(p.page.url).path.rstrip("/") or "/") == (path.rstrip("/") or "/"), p.page.url
     p.page.go_back()
@@ -60,29 +60,30 @@ def test_top_bar_goes_everywhere_and_back_forward_work(public_app, pages):
 
 
 def test_the_menu_reaches_every_part_and_shows_nothing_unbuilt(public_app, pages):
-    covers("W-topnav-site_menu", "W-topnav-page", "W-topnav-by_title_goals_settings")
+    covers("W-topnav-nav", "W-topnav-page", "W-topnav-by_title_goals_settings", "W-topnav-home")
     app = public_app
     p, _, _ = person(app, pages)
-    reached = {"Courses": ("/courses", "More subjects"),
-               "Goals & Settings": ("/settings", "Daily pace"),
+    reached = {"Subjects": ("/courses", "More subjects"), "Topics": ("/topics", "Philosophy"),
+               "Learning plan": ("/settings", "Daily pace"),
                "Learning map": ("/course", "lessons passed"), "Review cards": ("/review", "Review"),
                "Practice": ("/practice", "Practice"), "Learning Record": ("/records", "Learning Record"),
-               "Account": ("/account", "Profile"),
-               "Home": ("/", "Start this lesson")}
+               "Projects": ("/research", "Research"), "Assessments": ("/assessments", "Assessments"),
+               "Certificates": ("/certificates", "Certificates"), "Portfolio": ("/portfolio", "Portfolio"),
+               "Account": ("/account", "Profile"), "Today": ("/", "Start this lesson")}
     for label, (path, marker) in reached.items():
         flows.menu(p, label)
         assert (urlparse(p.page.url).path.rstrip("/") or "/") == (path.rstrip("/") or "/"), (label, p.page.url)
-        assert flows.wait_text(p.page, marker, 15), (label, marker)
+        assert flows.wait_text(p.page, marker, 15, ci=True), (label, marker)
         assert "Traceback" not in text(p)
-    flows.menu(p, "Account")
-    flows.open_menu(p)
-    t = text(p)
+    flows.menu(p, "Projects")
+    flows.open_menu(p, "research")
+    t = p.page.locator(".st-key-nav_research_list").inner_text()
     assert t.count("you are here") == 1, "the page she is on, marked once"
-    for group in ("Learn", "Practice", "Progress", "You"):
-        assert group.lower() in t.lower(), group
-    assert "Subscription" not in t, "no plan while plans aren't shown"
-    for soon in ("Knowledge Exploration", "Examinations", "Research", "Certificates", "not available yet"):
-        assert soon not in t, f"{soon}: nothing unbuilt is shown"
+    assert p.page.locator('#nav-area[data-area="research"]').count() == 1, "its area marked in the bar"
+    flows.close_menu(p)
+    flows.open_menu(p, "learning")
+    t = p.page.locator(".st-key-nav_learning_list").inner_text()
+    assert "not available yet" not in t and "Subscription" not in t
     assert "Reading Plan · off, set it up" in t, "no reading plan: the menu leads to where it is set up"
 
 
@@ -104,7 +105,7 @@ def test_search(public_app, pages):
     covers("W-topnav-nav_search", "W-topnav-search_q", "W-topnav-sopen")
     app = public_app
     p, _, entries = person(app, pages, history=True)
-    flows.button(p, "Search", exact=False)
+    flows.open_search(p)
     box = p.page.get_by_placeholder("Lessons, goals, review cards, books, your notes…")
     assert flows.wait_text(p.page, "Type a word or two", 5)
     box.fill("qwertyuiop")
@@ -184,7 +185,7 @@ def test_the_first_enter_always_searches(public_app, pages):
     for k in range(20):
         if k % 5 == 2:
             flows.go(p, app, ["Record", "Goals", "Home"][k % 3])
-        flows.button(p, "Search", exact=False, wait=False)
+        flows.open_search(p)
         box = page.get_by_placeholder("Lessons, goals, review cards, books, your notes…")
         box.wait_for(timeout=10000)
         word = words[k % 4]

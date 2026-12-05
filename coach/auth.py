@@ -384,7 +384,18 @@ def login_page() -> None:
     pending = st.session_state.get("auth_pending")
     st.html(i18n.page_html(), unsafe_allow_javascript=True)
     busy = bool(pending)
-    with st.container(key="signin"):
+    # an editorial entrance: the house's name and what it is, beside the way in
+    from coach import core as _core, settings as _settings
+    statement, door = st.columns([1.25, 1], gap="large", vertical_alignment="center")
+    with statement:
+        st.html('<section class="si-hall"><p class="mh-k">' + tr("A private library of knowledge") + '</p>'
+                '<h1 class="si-brand">GNOSIS</h1><p class="si-hall-lede">'
+                + tr("Philosophy, the cosmos, markets, craft and mathematics: a little every day, "
+                     "from first ideas to real depth.") + '</p><ol class="si-rooms">'
+                + "".join(f"<li><span>{k:02d}</span>{html.escape(tr(_core.TOPICS[t]))}</li>"
+                          for k, t in enumerate(_settings.SUBJECTS, start=1) if t in _core.TOPICS)
+                + "</ol></section>")
+    with door, st.container(key="signin"):
         st.html(tr('<p class="si-title">GNOSIS</p><p class="si-lede">Learn a little every day.</p>'))
         with st.container(key="si_lang"):
             ui.language_picker("si_language", save=False)      # (kept with her preferences once she's in)
@@ -542,5 +553,5 @@ def account_menu() -> None:
         st.html(f'<div class="acct-who">{pic}<div><p class="acct-name">{html.escape(who["name"])}</p>'
                 f'<p class="acct-email">{html.escape(who["email"])}</p></div></div>')
         st.page_link("views/account.py", label=tr("Account"), icon=":material/person:")
-        st.page_link("views/settings.py", label=tr("Goals & Settings"), icon=":material/tune:")
+        st.page_link("views/settings.py", label=tr("Learning plan"), icon=":material/tune:")
         _raw(f'<a class="acct-out" href="{html.escape(signout_url())}">' + tr("Sign out") + "</a>")

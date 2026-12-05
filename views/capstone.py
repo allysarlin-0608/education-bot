@@ -6,6 +6,7 @@ from html import escape
 import streamlit as st
 
 from coach import attempts, capstone, catalog, clock, llm, ui
+from coach import layout
 from coach.i18n import tr
 
 log = st.session_state.coach_log
@@ -13,6 +14,7 @@ today = ui.today()
 topic = st.query_params.get("subject") or st.session_state.get("course_topic")
 key = st.query_params.get("key") or topic
 st.html('<div id="capstone-page" hidden></div>')
+layout.page("reading")
 st.html('<p class="cm-eyebrow">' + tr("Capstone") + "</p>")
 
 open_ = {c["key"]: c for c in capstone.offered(log, topic)} if topic and catalog.known(topic) else {}

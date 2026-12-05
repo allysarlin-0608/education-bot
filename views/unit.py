@@ -6,6 +6,7 @@ from datetime import date
 import streamlit as st
 
 from coach import attempts, catalog, course, curriculum, exercise, quiz, review, ui, unitcheck
+from coach import layout
 from coach.i18n import tr, trn
 
 log = st.session_state.coach_log
@@ -16,6 +17,7 @@ key = st.query_params.get("unit", "")
 unit = unitcheck.find(log, topic, key) if catalog.known(topic) and curriculum.has_syllabus(topic) else None
 
 st.html('<div id="unit-page" hidden></div>')
+layout.page("flow")
 st.html(tr('<p class="cm-eyebrow">Unit check</p>'))
 if unit is None or not unitcheck.offered(log, topic, unit):
     st.markdown(tr("## Nothing to check here yet"))
